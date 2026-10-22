@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Two-meson levels in a box · Tanishk Shrimal</title>
+  <meta name="description" content="Interactive plot of non-interacting two-meson energy levels in a cubic finite volume.">
+  <link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../../assets/css/style.css">
+  <script>try{var t=localStorage.getItem("theme");if(t)document.documentElement.dataset.theme=t;}catch(e){}</script>
+</head>
+<body data-root="../../">
+  <header id="site-header"></header>
+
+  <main class="container">
+    <div class="page-head">
+      <p class="small" style="margin-bottom:6px"><a href="../index.html">&larr; Projects</a></p>
+      <h1>Two-meson levels in a finite box</h1>
+      <p>
+        In a periodic cubic box of side L, two hadrons at rest overall can only carry back-to-back momenta
+        p&nbsp;=&nbsp;(2&pi;/L)|<b>n</b>| with integer <b>n</b>. Without interactions, the energies are
+        E<sub>n</sub>&nbsp;=&nbsp;&radic;(m<sub>1</sub><sup>2</sup>+p<sup>2</sup>)&nbsp;+&nbsp;&radic;(m<sub>2</sub><sup>2</sup>+p<sup>2</sup>).
+        Lattice energy levels are compared against these curves, and the shifts away from them are what
+        L&uuml;scher's method turns into scattering amplitudes.
+      </p>
+    </div>
+
+    <div class="card">
+      <div class="app-controls">
+        <div class="field">
+          <label for="channel">Channel</label>
+          <select id="channel"></select>
+        </div>
+        <div class="field">
+          <label for="m1">m<sub>1</sub> (MeV)</label>
+          <input id="m1" type="number" step="0.01" min="1" style="width:110px">
+        </div>
+        <div class="field">
+          <label for="m2">m<sub>2</sub> (MeV)</label>
+          <input id="m2" type="number" step="0.01" min="1" style="width:110px">
+        </div>
+        <div class="field">
+          <label for="yaxis">Show</label>
+          <select id="yaxis">
+            <option value="rel">E &minus; (m&#8321;+m&#8322;)</option>
+            <option value="abs">E (total)</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="L">Box size L = <span id="Lval" class="mono"></span> fm</label>
+          <input id="L" type="range" min="1.5" max="6" step="0.01" value="2.88">
+        </div>
+      </div>
+
+      <div id="plot" class="plot" role="img" aria-label="Energy levels versus box size"></div>
+
+      <h3 style="margin-top:18px">Levels at the selected L</h3>
+      <div class="table-wrap">
+        <table class="levels" id="levels">
+          <thead><tr><th>n&sup2;</th><th>Momentum vectors</th><th>p (MeV)</th><th>E (MeV)</th><th>E &minus; threshold (MeV)</th></tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </div>
+
+    <p class="note" style="margin-top:18px">
+      The preset masses are physical (PDG) values, and the curves show <b>free</b> levels in the rest frame only.
+      These are not results from my lattice papers. On a lattice you would put in the meson masses measured
+      on your ensemble instead, using the inputs above. Spin and cubic-group (irrep) content, moving frames and
+      the interacting quantization condition are not included here.
+    </p>
+  </main>
+
+  <footer id="site-footer"></footer>
+  <script src="../../assets/js/main.js"></script>
+  <script src="../../assets/vendor/plotly-2.35.2.min.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
