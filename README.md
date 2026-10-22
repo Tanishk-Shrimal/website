@@ -83,3 +83,4 @@ There is nothing to do. `publications.js` queries INSPIRE (`a Tanishk.Shrimal.1`
 
 All colors live at the top of `assets/css/style.css`. There is one block for light mode and one for dark mode. Change `--accent` to change the highlight color everywhere.
 # website
+# website
