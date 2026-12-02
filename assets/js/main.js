@@ -1,8 +1,4 @@
-/* Shared header, footer and theme toggle.
-   Every page has <body data-root="..."> pointing to the site root
-   ("" for top-level pages, "../../" for pages in projects/<name>/),
-   plus empty <header id="site-header"> and <footer id="site-footer"> tags.
-   Edit NAV below to add or rename pages — it updates every page at once. */
+/* Shared navigation, footer and persistent color theme. */
 
 (function () {
   const NAV = [
@@ -62,7 +58,11 @@
     document.documentElement.dataset.theme = theme;
     if (persist) { try { localStorage.setItem("theme", theme); } catch (e) { /* ignore */ } }
     const btn = document.getElementById("theme-toggle");
-    if (btn) btn.innerHTML = theme === "dark" ? ICONS.sun : ICONS.moon;
+    if (btn) {
+      btn.innerHTML = theme === "dark" ? ICONS.sun : ICONS.moon;
+      btn.setAttribute("aria-label", theme === "dark" ? "Switch to light mode" : "Switch to dark mode");
+      btn.title = btn.getAttribute("aria-label");
+    }
     // Let interactive pages (plots) restyle themselves
     document.dispatchEvent(new CustomEvent("themechange", { detail: { theme } }));
   }

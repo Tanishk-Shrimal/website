@@ -81,13 +81,13 @@
     }).join("");
   }
 
-  status.textContent = "Fetching the latest list from INSPIRE…";
+  status.textContent = "Loading publications from INSPIRE-HEP…";
   fetch(API, { headers: { Accept: "application/json" } })
     .then((r) => { if (!r.ok) throw new Error(r.status); return r.json(); })
     .then((data) => {
       const hits = (data.hits && data.hits.hits) || [];
       render(hits);
-      status.textContent = `${hits.length} record${hits.length === 1 ? "" : "s"} · live from INSPIRE-HEP`;
+      status.textContent = `${hits.length} publication${hits.length === 1 ? "" : "s"} · Source: INSPIRE-HEP`;
     })
-    .catch(() => { status.textContent = "Showing saved list (INSPIRE could not be reached)."; });
+    .catch(() => { status.textContent = "Selected publications · INSPIRE-HEP updates are currently unavailable."; });
 })();

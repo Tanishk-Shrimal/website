@@ -3,20 +3,29 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
   <title>Page not found · Tanishk Shrimal</title>
-  <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="/assets/css/style.css">
+  <script>
+    (function () {
+      var root = location.pathname.split("/")[1] === "website" ? "/website/" : "/";
+      var base = document.createElement("base");
+      base.href = root;
+      document.head.appendChild(base);
+    })();
+  </script>
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="assets/css/style.css">
   <script>try{var t=localStorage.getItem("theme");if(t)document.documentElement.dataset.theme=t;}catch(e){}</script>
 </head>
-<body data-root="/">
+<body data-root="">
   <header id="site-header"></header>
   <main class="container">
     <div class="page-head">
       <h1>Page not found</h1>
-      <p>That page doesn't exist. <a href="/index.html">Go to the home page &rarr;</a></p>
+      <p>The page you requested could not be found. <a href="index.html">Return to the home page</a></p>
     </div>
   </main>
   <footer id="site-footer"></footer>
-  <script src="/assets/js/main.js"></script>
+  <script src="assets/js/main.js"></script>
 </body>
 </html>

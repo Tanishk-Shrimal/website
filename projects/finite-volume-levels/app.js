@@ -42,13 +42,13 @@
   function layout(rel) {
     const text = cssVar("--text"), muted = cssVar("--text-muted"), grid = cssVar("--border");
     return {
-      margin: { l: 64, r: 16, t: 10, b: 52 },
+      margin: { l: 64, r: 16, t: 30, b: 130 },
       paper_bgcolor: "rgba(0,0,0,0)",
       plot_bgcolor: "rgba(0,0,0,0)",
       font: { family: cssVar("--font-sans") || "system-ui", color: text, size: 13 },
       xaxis: { title: { text: "L (fm)" }, gridcolor: grid, zerolinecolor: grid, color: muted, range: [1.5, 6] },
       yaxis: { title: { text: rel ? "E − (m₁+m₂)  (MeV)" : "E  (MeV)" }, gridcolor: grid, zerolinecolor: grid, color: muted },
-      legend: { orientation: "h", y: 1.02, yanchor: "bottom", x: 0, font: { color: muted } },
+      legend: { orientation: "h", xref: "container", yref: "container", x: 0.02, y: 0.02, xanchor: "left", yanchor: "bottom", font: { color: muted } },
       hovermode: "x unified",
       shapes: [{
         type: "line", xref: "x", yref: "paper", x0: +Lin.value, x1: +Lin.value, y0: 0, y1: 1,
