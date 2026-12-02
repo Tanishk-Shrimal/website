@@ -8,6 +8,13 @@
     { href: "projects/index.html", label: "Projects" },
   ];
 
+  // Profile links shown in the footer
+  const PROFILES = [
+    { href: "https://inspirehep.net/authors/2915230", label: "INSPIRE" },
+    { href: "https://orcid.org/0009-0008-9568-0294", label: "ORCID" },
+    { href: "https://github.com/Tanishk-Shrimal", label: "GitHub" },
+  ];
+
   const root = document.body.dataset.root || "";
   const here = location.pathname.replace(/\/$/, "/index.html");
 
@@ -29,7 +36,10 @@
   const header = document.getElementById("site-header");
   if (header) {
     header.className = "site-header";
+    const main = document.querySelector("main");
+    if (main && !main.id) main.id = "main";
     header.innerHTML = `
+      <a class="skip-link" href="#main">Skip to content</a>
       <nav class="container nav" aria-label="Main">
         <a class="brand" href="${root}index.html">${ICONS.logo}<span>Tanishk Shrimal</span></a>
         <div class="nav-right">
@@ -41,11 +51,23 @@
         </div>
       </nav>`;
 
+    // Absolute href, so the link still works on pages that set a <base> (404.html)
+    header.querySelector(".skip-link").href = location.href.split("#")[0] + "#main";
+
     const menuBtn = document.getElementById("menu-btn");
     const links = document.getElementById("nav-links");
-    menuBtn.addEventListener("click", () => {
-      const open = links.classList.toggle("open");
+    const setOpen = (open) => {
+      links.classList.toggle("open", open);
       menuBtn.setAttribute("aria-expanded", String(open));
+      menuBtn.setAttribute("aria-label", open ? "Close menu" : "Open menu");
+    };
+    menuBtn.addEventListener("click", () => setOpen(!links.classList.contains("open")));
+    links.addEventListener("click", (e) => { if (e.target.closest("a")) setOpen(false); });
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape" && links.classList.contains("open")) { setOpen(false); menuBtn.focus(); }
+    });
+    document.addEventListener("click", (e) => {
+      if (links.classList.contains("open") && !header.contains(e.target)) setOpen(false);
     });
   }
 
@@ -79,7 +101,10 @@
     footer.innerHTML = `
       <div class="container">
         <span>© ${new Date().getFullYear()} Tanishk Shrimal · Institute of Mathematical Sciences, Chennai</span>
-        <span><a href="mailto:tanishks@imsc.res.in">tanishks@imsc.res.in</a></span>
+        <span class="footer-links">
+          <a href="mailto:tanishks@imsc.res.in">tanishks@imsc.res.in</a>
+          ${PROFILES.map((p) => `<a href="${p.href}" target="_blank" rel="noopener">${p.label}</a>`).join("")}
+        </span>
       </div>`;
   }
 })();

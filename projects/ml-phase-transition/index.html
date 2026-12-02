@@ -1,0 +1,311 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>A neural network finds a phase transition · Tanishk Shrimal</title>
+  <meta name="description" content="Train a small neural network in your browser on 2D Ising Monte Carlo configurations and watch it locate the phase transition it was never shown.">
+  <meta name="author" content="Tanishk Shrimal">
+  <meta property="og:title" content="A neural network finds a phase transition · Tanishk Shrimal">
+  <meta property="og:description" content="Train a small neural network in your browser on 2D Ising Monte Carlo configurations and watch it locate the phase transition it was never shown.">
+  <meta property="og:type" content="website">
+  <meta name="twitter:card" content="summary">
+  <link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../../assets/css/style.css">
+  <script>try{var t=localStorage.getItem("theme");if(t)document.documentElement.dataset.theme=t;}catch(e){}</script>
+  <style>
+    .gallery canvas { display: block; width: 100%; height: auto; image-rendering: pixelated; }
+    .gallery-axis { position: relative; height: 20px; margin-top: 4px; font-size: 0.78rem; color: var(--text-muted); font-variant-numeric: tabular-nums; }
+    .gallery-axis span { position: absolute; top: 0; transform: translateX(-50%); white-space: nowrap; }
+    .gallery-axis span.tc { color: var(--text); font-weight: 600; }
+    .train-strip { position: relative; height: 18px; margin-top: 2px; font-size: 0.74rem; color: var(--text-muted); }
+    .train-strip i { position: absolute; top: 0; height: 5px; border-radius: 3px; background: var(--accent); }
+    .train-strip em { position: absolute; top: 6px; font-style: normal; white-space: nowrap; }
+    .status { font-size: 0.88rem; color: var(--text-muted); margin: 10px 0 0; }
+    .weights { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 6px; }
+    .weights figure { margin: 0; font-size: 0.76rem; color: var(--text-muted); text-align: center; line-height: 1.35; }
+    .weights canvas { display: block; width: 76px; height: 76px; image-rendering: pixelated; border-radius: 4px; border: 1px solid var(--border); margin-bottom: 4px; }
+    .weights figcaption b { color: var(--text); font-weight: 600; }
+    .div-scale { display: flex; align-items: center; gap: 8px; font-size: 0.78rem; color: var(--text-muted); margin-top: 10px; }
+    .div-scale i { display: inline-block; width: 120px; height: 8px; border-radius: 4px; background: linear-gradient(90deg, var(--div-neg), var(--div-mid), var(--div-pos)); }
+    .live-wrap { display: grid; grid-template-columns: minmax(0, 300px) minmax(0, 1fr); gap: 22px; align-items: start; }
+    @media (max-width: 680px) { .live-wrap { grid-template-columns: minmax(0, 1fr); } }
+    #live { display: block; width: 100%; max-width: 300px; aspect-ratio: 1; image-rendering: pixelated; border-radius: 6px; border: 1px solid var(--border); cursor: crosshair; touch-action: none; }
+    .meter-label { display: flex; justify-content: space-between; font-size: 0.8rem; color: var(--text-muted); margin: 14px 0 4px; }
+    .meter { height: 14px; border-radius: 7px; background: var(--bg-soft); border: 1px solid var(--border); overflow: hidden; }
+    .meter > div { height: 100%; width: 0; background: var(--series-1); transition: width 0.12s linear; }
+    .pc-wrap { display: grid; grid-template-columns: minmax(0, 1fr) 150px; gap: 18px; align-items: start; }
+    @media (max-width: 680px) { .pc-wrap { grid-template-columns: minmax(0, 1fr); } }
+    #pc1w { display: block; width: 120px; height: 120px; image-rendering: pixelated; border-radius: 4px; border: 1px solid var(--border); }
+    .step-num { display: inline-grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; background: var(--accent-soft); color: var(--accent-text); font-size: 0.85rem; font-weight: 700; margin-right: 8px; }
+    .card h2 { margin: 0 0 6px; font-size: 1.15rem; display: flex; align-items: center; }
+    .card + .card, .card + .tool-grid, .tool-grid + .card { margin-top: 16px; }
+  </style>
+</head>
+<body data-root="../../">
+  <header id="site-header"></header>
+
+  <main class="container wide">
+    <div class="page-head">
+      <p class="small" style="margin-bottom:6px"><a href="../index.html">All projects</a></p>
+      <h1>A neural network finds a phase transition</h1>
+      <p>
+        Below a critical temperature the spins of a magnet line up; above it they point every which way.
+        Here a small neural network sees only very cold and very hot snapshots of a 2D Ising model and learns
+        to tell them apart. Nobody tells it where the transition is, and it never sees the temperatures in between.
+        It still puts the transition near the exact critical temperature (a little above it, as expected on such a
+        small lattice), and its weights show that it has found the magnetization on its own. Everything runs in your browser.
+      </p>
+    </div>
+
+    <!-- Step 1: data -->
+    <section class="card" aria-labelledby="s1">
+      <h2 id="s1"><span class="step-num">1</span>Generate Monte Carlo data</h2>
+      <p class="panel-sub">
+        16&times;16 spins with periodic boundaries, 40 configurations at each of 26 temperatures from T&nbsp;=&nbsp;1.0 to 3.5
+        (Metropolis and Wolff cluster updates). Each column below shows five of them; dark squares are spin up.
+        At low T a lattice is almost all up or almost all down: both are ordered.
+      </p>
+      <div class="gallery">
+        <canvas id="gallery" width="466" height="88" role="img" aria-label="Spin configurations ordered by temperature, from ordered at low temperature to disordered at high temperature"></canvas>
+        <div class="gallery-axis" id="gallery-axis"></div>
+        <div class="train-strip" id="train-strip" aria-hidden="true"></div>
+      </div>
+      <div class="btn-row" style="margin-top:8px">
+        <button class="btn primary" id="btn-gen" type="button">Generate configurations</button>
+        <span class="status" id="gen-status" style="margin:0"></span>
+      </div>
+
+      <h3 class="panel-title" style="margin-top:22px">The order parameter: magnetization</h3>
+      <p class="panel-sub">Average |m| per temperature from these configurations, against the exact result for an infinite lattice.</p>
+      <div id="plot-m" class="plot short" role="img" aria-label="Average absolute magnetization versus temperature"></div>
+      <p class="status" id="m-check"></p>
+    </section>
+
+    <!-- Step 2: training -->
+    <section class="card" aria-labelledby="s2">
+      <h2 id="s2"><span class="step-num">2</span>Train the network on the extremes only</h2>
+      <p class="panel-sub">
+        Configurations at T&nbsp;&le;&nbsp;T<sub>low</sub> are labelled &ldquo;ordered&rdquo;, those at T&nbsp;&ge;&nbsp;T<sub>high</sub>
+        &ldquo;disordered&rdquo;. Everything in between is held back. Changing a setting restarts training.
+      </p>
+      <div class="app-controls">
+        <div class="field">
+          <label for="tlo">T<sub>low</sub> = <span class="val" id="tlo-val"></span></label>
+          <input id="tlo" type="range" min="1.0" max="2.2" step="0.1" value="1.6">
+        </div>
+        <div class="field">
+          <label for="thi">T<sub>high</sub> = <span class="val" id="thi-val"></span></label>
+          <input id="thi" type="range" min="2.4" max="3.5" step="0.1" value="3.0">
+        </div>
+        <div class="field">
+          <label for="hidden">Hidden units = <span class="val" id="hidden-val"></span></label>
+          <input id="hidden" type="range" min="1" max="16" step="1" value="4">
+        </div>
+        <div class="field">
+          <label for="augment">Lattice symmetries</label>
+          <label style="display:flex;align-items:center;gap:6px;color:var(--text);font-weight:500"><input id="augment" type="checkbox" checked> shift &amp; flip each epoch</label>
+        </div>
+        <div class="btn-row">
+          <button class="btn primary" id="btn-train" type="button" disabled>Train</button>
+          <button class="btn" id="btn-reset" type="button" disabled>Reset weights</button>
+        </div>
+      </div>
+
+      <div class="tool-grid">
+        <div>
+          <h3 class="panel-title">Network output at every temperature</h3>
+          <p class="panel-sub">Mean P(ordered) over the 40 configurations at each T. Shaded: the training windows.</p>
+          <div id="plot-out" class="plot short" role="img" aria-label="Network output versus temperature"></div>
+        </div>
+        <div>
+          <h3 class="panel-title">Training loss</h3>
+          <p class="panel-sub">Cross-entropy on the training set (log scale).</p>
+          <div id="plot-loss" class="plot short" role="img" aria-label="Training loss versus epoch"></div>
+        </div>
+      </div>
+      <div class="readouts" aria-live="polite">
+        <div class="readout">Epoch<b id="r-epoch">0</b></div>
+        <div class="readout">Training accuracy<b id="r-acc">&ndash;</b></div>
+        <div class="readout">Output crosses 0.5 at<b id="r-cross">&ndash;</b></div>
+        <div class="readout"><span>Exact T<sub>c</sub> (L&nbsp;&rarr;&nbsp;&infin;)</span><b>2.269</b></div>
+      </div>
+
+      <h3 class="panel-title" style="margin-top:24px">What the hidden units learned</h3>
+      <p class="panel-sub">
+        Each square is one hidden unit's 256 input weights, laid out on the lattice. A unit whose weights all
+        have the same sign adds up the spins: it measures the magnetization.
+      </p>
+      <div class="weights" id="weights"></div>
+      <div class="div-scale"><span>negative</span><i></i><span>positive</span><span id="w-scale"></span></div>
+    </section>
+
+    <!-- Step 3: live -->
+    <section class="card" aria-labelledby="s3">
+      <h2 id="s3"><span class="step-num">3</span>Try it on a live simulation</h2>
+      <p class="panel-sub">The trained network reads this lattice every frame. Drag across it to paint spins.</p>
+      <div class="live-wrap">
+        <canvas id="live" width="16" height="16" role="img" aria-label="Live Ising model simulation"></canvas>
+        <div>
+          <div class="app-controls" style="margin-bottom:4px">
+            <div class="field">
+              <label for="liveT">Temperature T = <span class="val" id="liveT-val"></span></label>
+              <input id="liveT" type="range" min="1.0" max="3.5" step="0.01" value="2.0">
+            </div>
+            <div class="field">
+              <label for="algo">Update</label>
+              <select id="algo">
+                <option value="metropolis">Metropolis (single spins)</option>
+                <option value="wolff">Wolff (clusters)</option>
+              </select>
+            </div>
+          </div>
+          <div class="btn-row">
+            <button class="btn" id="btn-live" type="button">Pause</button>
+            <button class="btn" id="btn-hot" type="button">Random spins</button>
+            <button class="btn" id="btn-cold" type="button">All spins up</button>
+          </div>
+          <div class="meter-label"><span>disordered</span><span id="meter-text">P(ordered) = &ndash;</span><span>ordered</span></div>
+          <div class="meter" role="meter" aria-label="Network output P(ordered)" aria-valuemin="0" aria-valuemax="1" id="meter"><div id="meter-fill"></div></div>
+          <div class="readouts">
+            <div class="readout">Magnetization m<b id="r-m">&ndash;</b></div>
+            <div class="readout">Energy per spin<b id="r-e">&ndash;</b></div>
+            <div class="readout">Sweeps<b id="r-sweeps">0</b></div>
+          </div>
+          <p class="status" id="live-note"></p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Bonus: PCA -->
+    <section class="card" aria-labelledby="s4">
+      <h2 id="s4"><span class="step-num">+</span>Without labels: principal components</h2>
+      <p class="panel-sub">
+        Principal component analysis looks for the directions in which the 1040 configurations vary most, with no labels at all.
+        Each dot is one configuration; color is its temperature.
+      </p>
+      <div class="pc-wrap">
+        <div id="plot-pca" class="plot short" role="img" aria-label="First versus second principal component of the configurations"></div>
+        <div>
+          <p class="panel-sub" style="margin-bottom:6px">Weights of the first component</p>
+          <canvas id="pc1w" width="16" height="16" role="img" aria-label="First principal component weights on the lattice"></canvas>
+          <div class="readouts" style="flex-direction:column; gap:8px">
+            <div class="readout">Variance in PC1<b id="r-pcvar">&ndash;</b></div>
+            <div class="readout">Correlation of PC1 with m<b id="r-pccorr">&ndash;</b></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="explain">
+      <h2>Physical background</h2>
+      <p>
+        <b>The Ising model.</b> Each site of an L&times;L lattice carries a spin s<sub>i</sub>&nbsp;=&nbsp;&plusmn;1,
+        and neighbouring spins prefer to point the same way:
+      </p>
+      <math display="block">
+        <mi>H</mi><mo>=</mo><mo>&minus;</mo><munder><mo>&sum;</mo><mrow><mo>&langle;</mo><mi>i</mi><mi>j</mi><mo>&rangle;</mo></mrow></munder><msub><mi>s</mi><mi>i</mi></msub><msub><mi>s</mi><mi>j</mi></msub>
+        <mo>,</mo><mspace width="2em"></mspace>
+        <mi>m</mi><mo>=</mo><mfrac><mn>1</mn><mi>N</mi></mfrac><munder><mo>&sum;</mo><mi>i</mi></munder><msub><mi>s</mi><mi>i</mi></msub>
+      </math>
+      <p>
+        A configuration appears with probability proportional to e<sup>&minus;H/T</sup>. At low temperature the
+        spins align and |m| is close to 1; at high temperature they are random and m&nbsp;&asymp;&nbsp;0. In two
+        dimensions the model was solved exactly by Onsager: on an infinite lattice the transition is at
+        T<sub>c</sub>&nbsp;=&nbsp;2/ln(1&nbsp;+&nbsp;&radic;2)&nbsp;&asymp;&nbsp;2.269 (in units of J/k<sub>B</sub>).
+        On a finite lattice &lang;m&rang; is zero by symmetry, so we look at &lang;|m|&rang;.
+      </p>
+      <p>
+        <b>Monte Carlo.</b> The configurations are not drawn at random. A Markov chain proposes changes and accepts
+        them so that, after many steps, configurations occur with the Boltzmann weight. Metropolis updates flip one
+        spin at a time; Wolff updates flip whole clusters, which is much faster near T<sub>c</sub>. Lattice QCD works
+        the same way: gauge-field configurations are generated with weight e<sup>&minus;S</sup>, and every result is an
+        average over them.
+      </p>
+      <p>
+        <b>The network.</b> With H hidden units it is a function of 258H&nbsp;+&nbsp;1 adjustable numbers. Each hidden
+        unit takes a weighted sum of all 256 spins, and the output combines the hidden units into a probability:
+      </p>
+      <math display="block">
+        <mi>P</mi><mo>(</mo><mtext>ordered</mtext><mo>)</mo><mo>=</mo><mi>&sigma;</mi><mrow><mo>(</mo><munder><mo>&sum;</mo><mi>k</mi></munder><msub><mi>w</mi><mi>k</mi></msub><msub><mi>h</mi><mi>k</mi></msub><mo>+</mo><mi>b</mi><mo>)</mo></mrow>
+        <mo>,</mo><mspace width="1.5em"></mspace>
+        <msub><mi>h</mi><mi>k</mi></msub><mo>=</mo><mi>&sigma;</mi><mrow><mo>(</mo><munder><mo>&sum;</mo><mi>i</mi></munder><msub><mi>W</mi><mrow><mi>k</mi><mi>i</mi></mrow></msub><msub><mi>s</mi><mi>i</mi></msub><mo>+</mo><msub><mi>b</mi><mi>k</mi></msub><mo>)</mo></mrow>
+        <mo>,</mo><mspace width="1.5em"></mspace>
+        <mi>&sigma;</mi><mo>(</mo><mi>z</mi><mo>)</mo><mo>=</mo><mfrac><mn>1</mn><mrow><mn>1</mn><mo>+</mo><msup><mi>e</mi><mrow><mo>&minus;</mo><mi>z</mi></mrow></msup></mrow></mfrac>
+      </math>
+      <p>
+        Training means adjusting the weights to minimise the cross-entropy between the output and the labels,
+        here with the Adam variant of gradient descent. This is supervised learning: the only information given is
+        &ldquo;these snapshots are ordered, those are disordered&rdquo;.
+      </p>
+      <p>
+        <b>Not memorising.</b> With 520 training configurations and over a thousand weights, a network could simply
+        memorise the training set. Two things discourage that here. An L2 penalty keeps the input weights small, and
+        in every epoch each training configuration is shifted by a random lattice translation and, half the time, has
+        all its spins flipped. Both are exact symmetries of the Ising model, so the labels stay correct. Lattice QCD
+        calculations use symmetries in a similar way, for example by averaging correlation functions over lattice
+        translations.
+      </p>
+      <p class="key-idea">
+        <b>Why it finds the magnetization.</b> If all of a unit's weights are equal, W<sub>ki</sub>&nbsp;=&nbsp;w, its input
+        is w&nbsp;N&nbsp;m: the unit measures the magnetization. That is what the weight squares above show, each close to
+        one uniform color. One unit is not enough, though: a cold lattice can be mostly up or mostly down, and a single
+        unit can only fire for one sign of m. With two or more units the network builds a function of |m|. Sometimes it
+        uses units of opposite color, one for each sign of m. Sometimes it uses units of the same color with different
+        thresholds and opposite output weights, which together pick out m near zero.
+      </p>
+      <p>
+        <b>Finite size.</b> With only 16&times;16 spins the transition is smeared out: |m| stays well above zero
+        slightly above T<sub>c</sub>, as the magnetization plot shows. The network's 0.5 crossing therefore lands near
+        T<sub>c</sub>, typically a little above it, and moves a bit when you retrain or change the training windows.
+        Carrasquilla and Melko repeated this for several lattice sizes and found the crossing approaching T<sub>c</sub>
+        as L grows.
+      </p>
+      <p>
+        <b>Without labels.</b> Principal component analysis finds the same quantity with no labels at all: the first
+        component has nearly uniform weights, so it is essentially the magnetization, and it splits the data into two
+        ordered clusters (m&nbsp;&gt;&nbsp;0 and m&nbsp;&lt;&nbsp;0) and one disordered cluster around zero.
+      </p>
+      <p>
+        <b>Connection to lattice QCD.</b> Lattice QCD has its own phase structure (for example, the transition from
+        hadrons to a quark&ndash;gluon plasma at high temperature) and its own very expensive Monte Carlo. Machine-learning
+        methods are being explored there too, for example to classify phases from configurations or to build
+        generative models, such as normalizing flows, that could sample gauge fields more efficiently.
+      </p>
+
+      <h2>Things to try</h2>
+      <ol>
+        <li><b>One hidden unit.</b> Set hidden units to 1 and train. A single unit can only detect one sign of the
+          magnetization, so roughly half of the cold configurations end up on the wrong side. With 2 units the problem goes away.</li>
+        <li><b>Narrow windows.</b> Train with T<sub>low</sub>&nbsp;=&nbsp;1.0 and T<sub>high</sub>&nbsp;=&nbsp;3.5, then with
+          2.2 and 2.4. How much does the 0.5 crossing move?</li>
+        <li><b>Two units are enough.</b> Set hidden units to 2 and press &ldquo;Reset weights&rdquo; a few times. Both
+          squares always come out nearly uniform, but the network does not always solve the problem the same way:
+          compare the colors and the output weights.</li>
+        <li><b>Critical slowing down.</b> In step 3, set T&nbsp;&asymp;&nbsp;2.27 and compare Metropolis with Wolff updates.
+          Near T<sub>c</sub> the clusters span the lattice and the network's output swings back and forth.</li>
+        <li><b>Fool it.</b> Start from random spins at high T, then paint a large single-colour domain. How big must it be
+          before the network calls the lattice ordered?</li>
+      </ol>
+
+      <h2>Model assumptions</h2>
+      <p class="muted">
+        One small lattice size (L&nbsp;=&nbsp;16), one Monte Carlo run with modest equilibration, and no finite-size
+        scaling, so the crossing is an estimate for this lattice size, not for T<sub>c</sub> itself. The network is
+        trained on the full batch with L2 penalties, and training stops after 400 epochs. The exact curve in the
+        magnetization plot is for an infinite lattice.
+      </p>
+      <p class="small muted">
+        References: L. Onsager, Phys. Rev. 65, 117 (1944);
+        J. Carrasquilla and R. G. Melko, &ldquo;Machine learning phases of matter&rdquo;, Nature Physics 13, 431 (2017).
+      </p>
+    </section>
+  </main>
+
+  <footer id="site-footer"></footer>
+  <script src="../../assets/js/main.js"></script>
+  <script src="../../assets/vendor/plotly-2.35.2.min.js"></script>
+  <script src="../../assets/js/tools.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

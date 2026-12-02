@@ -6,13 +6,29 @@
   <title>Tanishk Shrimal · Lattice QCD</title>
   <meta name="description" content="Tanishk Shrimal — PhD student at the Institute of Mathematical Sciences, Chennai, working on lattice QCD and exotic hadrons.">
   <meta name="author" content="Tanishk Shrimal">
-  <meta property="og:type" content="website">
+  <meta property="og:type" content="profile">
   <meta property="og:title" content="Tanishk Shrimal">
-  <meta property="og:description" content="Tanishk Shrimal — PhD student at the Institute of Mathematical Sciences, Chennai, working on lattice QCD and exotic hadrons.">
+  <meta property="og:description" content="PhD student at IMSc Chennai working on lattice QCD, hadron scattering and exotic hadrons.">
   <meta name="twitter:card" content="summary">
   <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="assets/css/style.css">
   <script>try{var t=localStorage.getItem("theme");if(t)document.documentElement.dataset.theme=t;}catch(e){}</script>
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "Person",
+    "name": "Tanishk Shrimal",
+    "jobTitle": "PhD student",
+    "affiliation": { "@type": "CollegeOrUniversity", "name": "Institute of Mathematical Sciences, Chennai" },
+    "email": "mailto:tanishks@imsc.res.in",
+    "knowsAbout": ["Lattice QCD", "Hadron spectroscopy", "Exotic hadrons", "Hadron scattering"],
+    "sameAs": [
+      "https://inspirehep.net/authors/2915230",
+      "https://orcid.org/0009-0008-9568-0294",
+      "https://github.com/Tanishk-Shrimal"
+    ]
+  }
+  </script>
 </head>
 <body data-root="">
   <header id="site-header"></header>
@@ -24,7 +40,7 @@
           <span class="tag">Lattice QCD · Hadron spectroscopy</span>
           <h1 style="margin-top:14px">Tanishk Shrimal</h1>
           <p class="tagline">
-            PhD student at the Institute of Mathematical Sciences (IMSc), Chennai.
+            PhD student at the Institute of Mathematical Sciences (IMSc), Chennai, working with M.&nbsp;Padmanath.
             I study hadron scattering and exotic hadrons using lattice QCD, with a focus on
             doubly-charmed tetraquarks.
           </p>
@@ -42,6 +58,13 @@
 
     <div class="container">
       <h2 style="margin-top:0.5em">Research</h2>
+      <ul class="topics" aria-label="Research topics">
+        <li>Exotic hadrons</li>
+        <li>Two-meson scattering</li>
+        <li>Finite-volume methods</li>
+        <li>Distillation</li>
+        <li>Charm physics</li>
+      </ul>
       <p>
         My research focuses on the doubly-charmed strange sector, the <i>cc&#363;s&#772;</i> channel, which is the
         strange partner of the T<sub>cc</sub><sup>+</sup> tetraquark. I compute
@@ -53,10 +76,11 @@
       </p>
       <p>
         We compute finite-volume energy levels on CLS ensembles (m<sub>&pi;</sub>&nbsp;&asymp;&nbsp;280&nbsp;MeV,
-        a&nbsp;&asymp;&nbsp;0.09&nbsp;fm) using distillation and large bases of two-meson operators. We extract
+        a&nbsp;&asymp;&nbsp;0.09&nbsp;fm, L/a&nbsp;=&nbsp;24 and 32) using distillation and large bases of
+        two-meson operators, in the rest frame and in several moving frames. We extract
         S-wave scattering amplitudes from these levels using L&uuml;scher's formalism and a
-        finite-volume Lippmann&ndash;Schwinger approach. So far the energy shifts are small, which points to
-        weak interactions between the mesons, and the amplitudes show no pole near threshold.
+        finite-volume Lippmann&ndash;Schwinger approach. So far the energy shifts are small but nonzero, which
+        points to weak interactions between the mesons, and the amplitudes show no pole near threshold.
       </p>
 
       <div class="grid-2" style="margin-top:22px">
@@ -64,27 +88,80 @@
           <h3>At a glance</h3>
           <dl class="facts">
             <dt>Position</dt><dd>PhD student, IMSc Chennai (2023&ndash;)</dd>
+            <dt>Advisor</dt><dd>M. Padmanath</dd>
             <dt>Field</dt><dd>Lattice field theory (hep-lat)</dd>
-            <dt>Topics</dt><dd>Exotic hadrons, two-meson scattering, finite-volume methods</dd>
+            <dt>Education</dt><dd>MSc, IMSc (2023) · BSc, MSU Baroda (2021)</dd>
           </dl>
         </div>
         <div class="card">
           <h3>Collaborators</h3>
           <p class="muted" style="margin:0">
-            M. Padmanath, Sasa Prelovsek, Sara Collins and Priyajit Jana.
+            M. Padmanath (IMSc Chennai), Sasa Prelovsek (U. Ljubljana &amp; Jo&#382;ef Stefan Institute),
+            Sara Collins (U. Regensburg) and Priyajit Jana (U. Cyprus).
           </p>
         </div>
       </div>
 
-      <h2>Recent publications</h2>
+      <h2>Interactive explainers</h2>
+      <p class="muted">Explore hadron scattering, spectroscopy and lattice field theory through interactive models.</p>
+      <div class="grid-2">
+        <a class="card project-card" href="projects/luscher-qc/index.html" style="color:inherit;text-decoration:none">
+          <span class="tag" style="align-self:flex-start">Scattering</span>
+          <h3>Lüscher's quantization condition</h3>
+          <p>How energy levels in a finite box encode a scattering amplitude, and what a bound state looks like on the lattice.</p>
+        </a>
+        <a class="card project-card" href="projects/correlators-gevp/index.html" style="color:inherit;text-decoration:none">
+          <span class="tag" style="align-self:flex-start">Spectroscopy</span>
+          <h3>From correlators to energy levels</h3>
+          <p>Effective masses, noisy Monte Carlo data and the variational method (GEVP) for nearby levels.</p>
+        </a>
+        <a class="card project-card" href="projects/wilson-loops/index.html" style="color:inherit;text-decoration:none">
+          <span class="tag" style="align-self:flex-start">Lattice gauge theory</span>
+          <h3>Wilson loops and confinement</h3>
+          <p>A live lattice gauge theory simulation: gauge invariance, and the area law behind a confining potential.</p>
+        </a>
+        <a class="card project-card" href="projects/ml-phase-transition/index.html" style="color:inherit;text-decoration:none">
+          <span class="tag" style="align-self:flex-start">Machine learning</span>
+          <h3>A neural network finds a phase transition</h3>
+          <p>Train a small network in your browser and watch it locate the critical temperature of the Ising model.</p>
+        </a>
+      </div>
+      <p class="small" style="margin:12px 0 0"><a href="projects/index.html">All projects</a></p>
+
+      <h2>News</h2>
       <div class="card">
-        <div class="pub">
-          <div class="pub-title"><a href="publications.html">Strange partner of T<sub>cc</sub><sup>+</sup> from lattice QCD in D<sup>(*)</sup>D<sub>s</sub><sup>(*)</sup> scattering</a></div>
-          <div class="pub-venue muted">Proceedings of Lattice 2025 (Mumbai) · PoS LATTICE2025, 061 · arXiv:2603.19784</div>
-        </div>
-        <div class="pub">
-          <div class="pub-title"><a href="publications.html">Lattice study of <i>cc&#363;s&#772;</i> tetraquark channel in D<sup>(*)</sup>D<sub>s</sub><sup>(*)</sup> scattering</a></div>
-          <div class="pub-venue muted">Phys. Rev. D 112, 054513 (2025) · arXiv:2504.16931</div>
+        <ul class="timeline compact">
+          <li>
+            <div class="when">Jun 2026</div>
+            <div>Lattice 2025 proceedings published in <a href="https://doi.org/10.22323/1.518.0061" target="_blank" rel="noopener">PoS LATTICE2025, 061</a>.</div>
+          </li>
+          <li>
+            <div class="when">Nov 2025</div>
+            <div>Talk at <a href="talks.html">Lattice 2025</a>, the 42nd International Symposium on Lattice Field Theory, TIFR Mumbai.</div>
+          </li>
+          <li>
+            <div class="when">Sep 2025</div>
+            <div>Our <i>cc&#363;s&#772;</i> scattering paper is out in <a href="https://doi.org/10.1103/tdjf-4l5v" target="_blank" rel="noopener">Phys. Rev. D 112, 054513</a>.</div>
+          </li>
+          <li>
+            <div class="when">Apr 2025</div>
+            <div>New preprint: first lattice determination of D<sup>(*)</sup>D<sub>s</sub><sup>(*)</sup> scattering amplitudes, <a href="https://arxiv.org/abs/2504.16931" target="_blank" rel="noopener">arXiv:2504.16931</a>.</div>
+          </li>
+        </ul>
+      </div>
+
+      <h2>Recent papers</h2>
+      <div class="card">
+        <!-- publications.js replaces this list with the newest records from INSPIRE (data-limit sets how many). -->
+        <div id="pub-list" data-limit="3" data-compact>
+          <div class="pub">
+            <div class="pub-title"><a href="https://arxiv.org/abs/2603.19784" target="_blank" rel="noopener">Strange partner of T<sub>cc</sub><sup>+</sup> from lattice QCD in D<sup>(*)</sup>D<sub>s</sub><sup>(*)</sup> scattering</a></div>
+            <div class="pub-venue muted">PoS LATTICE2025, 061 (2026) · arXiv:2603.19784 <span class="tag">Proceedings</span></div>
+          </div>
+          <div class="pub">
+            <div class="pub-title"><a href="https://arxiv.org/abs/2504.16931" target="_blank" rel="noopener">Lattice study of <i>cc&#363;s&#772;</i> tetraquark channel in D<sup>(*)</sup>D<sub>s</sub><sup>(*)</sup> scattering</a></div>
+            <div class="pub-venue muted">Phys. Rev. D 112, 054513 (2025) · arXiv:2504.16931</div>
+          </div>
         </div>
         <p class="small" style="margin:12px 0 0"><a href="publications.html">All publications</a></p>
       </div>
@@ -93,5 +170,7 @@
 
   <footer id="site-footer"></footer>
   <script src="assets/js/main.js"></script>
+  <script src="assets/js/hero-lattice.js"></script>
+  <script src="assets/js/publications.js"></script>
 </body>
 </html>

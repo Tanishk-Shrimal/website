@@ -1,0 +1,209 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Lüscher's quantization condition · Tanishk Shrimal</title>
+  <meta name="description" content="Interactive explainer: how two-hadron energy levels in a finite box encode the infinite-volume scattering amplitude, from weak attraction to a bound state.">
+  <meta name="author" content="Tanishk Shrimal">
+  <meta property="og:title" content="Lüscher's quantization condition · Tanishk Shrimal">
+  <meta property="og:description" content="Interactive explainer: how two-hadron energy levels in a finite box encode the infinite-volume scattering amplitude.">
+  <meta property="og:type" content="website">
+  <meta name="twitter:card" content="summary">
+  <link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../../assets/css/style.css">
+  <script>try{var t=localStorage.getItem("theme");if(t)document.documentElement.dataset.theme=t;}catch(e){}</script>
+</head>
+<body data-root="../../">
+  <header id="site-header"></header>
+
+  <main class="container wide">
+    <div class="page-head">
+      <p class="small" style="margin-bottom:6px"><a href="../index.html">All projects</a></p>
+      <h1>Lüscher's quantization condition</h1>
+      <p>
+        A lattice calculation never sees a scattering amplitude directly. It sees a discrete set of energies
+        in a periodic box. Lüscher showed that how those energies shift with the box size L encodes the
+        infinite-volume scattering amplitude. Pick an amplitude below and watch the finite-volume spectrum it produces.
+      </p>
+    </div>
+
+    <div class="card">
+      <div class="app-controls">
+        <div class="field">
+          <label for="channel">Two-meson channel</label>
+          <select id="channel"></select>
+        </div>
+        <div class="field">
+          <label for="m1">m<sub>1</sub> (MeV)</label>
+          <input id="m1" type="number" step="0.01" min="1" style="width:105px">
+        </div>
+        <div class="field">
+          <label for="m2">m<sub>2</sub> (MeV)</label>
+          <input id="m2" type="number" step="0.01" min="1" style="width:105px">
+        </div>
+        <div class="field">
+          <label for="invA">1/a<sub>0</sub> = <span class="val" id="invA-val"></span> &nbsp;(a<sub>0</sub> = <span class="val" id="a0-val"></span> fm)</label>
+          <input id="invA" type="range" min="-3" max="4" step="0.01" value="2">
+        </div>
+        <div class="field">
+          <label for="r0">r<sub>0</sub> = <span class="val" id="r0-val"></span></label>
+          <input id="r0" type="range" min="-0.5" max="1" step="0.01" value="0">
+        </div>
+        <div class="field">
+          <label for="L">Box size L = <span class="val" id="L-val"></span></label>
+          <input id="L" type="range" min="1.5" max="6" step="0.01" value="2.9">
+        </div>
+      </div>
+
+      <div class="btn-row" style="margin-bottom:8px">
+        <span class="small muted">Try:</span>
+        <button class="btn" type="button" data-scenario="repulsive">Weak repulsion</button>
+        <button class="btn" type="button" data-scenario="attractive">Weak attraction</button>
+        <button class="btn" type="button" data-scenario="unitary">Near unitarity</button>
+        <button class="btn" type="button" data-scenario="shallow">Shallow bound state</button>
+        <button class="btn" type="button" data-scenario="deep">Deeper bound state</button>
+      </div>
+      <div class="btn-row">
+        <button class="btn primary" type="button" id="form-bound"></button>
+        <button class="btn" type="button" id="sweep-L"></button>
+      </div>
+
+      <div class="readouts" aria-live="polite">
+        <div class="readout"><span>scattering length a<sub>0</sub></span><b id="ro-a0"></b></div>
+        <div class="readout"><span>pole of the amplitude (L&rarr;&infin;)</span><b id="ro-pole"></b></div>
+        <div class="readout"><span>level at threshold, this L</span><b id="ro-low"></b></div>
+        <div class="readout"><span>large-L formula</span><b id="ro-ll"></b></div>
+      </div>
+    </div>
+
+    <div class="tool-grid" style="margin-top:14px">
+      <div class="card">
+        <p class="panel-title">Energy levels vs box size</p>
+        <p class="panel-sub">Blue: the levels a lattice would measure for this amplitude. Dashed gray: no interaction.</p>
+        <div id="plot-levels" class="plot" role="img" aria-label="Finite-volume energy levels versus box size"></div>
+      </div>
+      <div class="card">
+        <p class="panel-title">The quantization condition at L = <span id="qc-L" class="mono"></span> fm</p>
+        <p class="panel-sub">Levels sit where the amplitude (orange) meets the box function (gray).</p>
+        <div id="plot-qc" class="plot" role="img" aria-label="Quantization condition: amplitude and box function"></div>
+      </div>
+    </div>
+
+    <div class="card" style="margin-top:14px">
+      <p class="panel-title">Levels at the selected L</p>
+      <div class="table-wrap">
+        <table class="levels" id="levels-table">
+          <thead><tr><th>Level</th><th>E<sub>cm</sub> &minus; (m<sub>1</sub>+m<sub>2</sub>) (MeV)</th><th>q&sup2; = (pL/2&pi;)&sup2;</th><th>p cot &delta;<sub>0</sub> (MeV)</th></tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </div>
+
+    <section class="explain">
+      <h2>What you are looking at</h2>
+      <p>
+        Put two hadrons with masses m<sub>1</sub> and m<sub>2</sub> in a periodic cubic box of side L, with zero
+        total momentum. If they did not interact, each would carry a momentum allowed by the periodicity,
+        p = (2&pi;/L)|<b>n</b>| with an integer vector <b>n</b>, and the energies would be
+      </p>
+      <math display="block">
+        <msub><mi>E</mi><mtext>free</mtext></msub><mo>=</mo>
+        <msqrt><msubsup><mi>m</mi><mn>1</mn><mn>2</mn></msubsup><mo>+</mo><msup><mi>p</mi><mn>2</mn></msup></msqrt>
+        <mo>+</mo>
+        <msqrt><msubsup><mi>m</mi><mn>2</mn><mn>2</mn></msubsup><mo>+</mo><msup><mi>p</mi><mn>2</mn></msup></msqrt>
+        <mo>,</mo><mspace width="1em"/>
+        <mi>p</mi><mo>=</mo><mfrac><mrow><mn>2</mn><mi>&pi;</mi></mrow><mi>L</mi></mfrac><mo stretchy="false">|</mo><mi mathvariant="bold">n</mi><mo stretchy="false">|</mo>
+      </math>
+      <p>
+        These are the dashed gray curves. An interaction shifts every level away from its free value. In the
+        rest frame and for S-wave scattering, Lüscher's quantization condition relates the shifted energy
+        (through its momentum p) to the phase shift &delta;<sub>0</sub>(p) of the infinite-volume amplitude:
+      </p>
+      <math display="block">
+        <mi>p</mi><mo>cot</mo><msub><mi>&delta;</mi><mn>0</mn></msub><mo stretchy="false">(</mo><mi>p</mi><mo stretchy="false">)</mo>
+        <mo>=</mo>
+        <mfrac><mn>2</mn><mrow><msqrt><mi>&pi;</mi></msqrt><mi>L</mi></mrow></mfrac>
+        <msub><mi>Z</mi><mn>00</mn></msub><mo stretchy="false">(</mo><mn>1</mn><mo>;</mo><msup><mi>q</mi><mn>2</mn></msup><mo stretchy="false">)</mo>
+        <mo>,</mo><mspace width="1em"/>
+        <mi>q</mi><mo>=</mo><mfrac><mrow><mi>p</mi><mi>L</mi></mrow><mrow><mn>2</mn><mi>&pi;</mi></mrow></mfrac>
+        <mo>,</mo><mspace width="1em"/>
+        <msub><mi>Z</mi><mn>00</mn></msub><mo stretchy="false">(</mo><mn>1</mn><mo>;</mo><msup><mi>q</mi><mn>2</mn></msup><mo stretchy="false">)</mo>
+        <mo>=</mo><mfrac><mn>1</mn><msqrt><mrow><mn>4</mn><mi>&pi;</mi></mrow></msqrt></mfrac>
+        <munder><mo>&sum;</mo><mrow><mi mathvariant="bold">n</mi><mo>&isin;</mo><msup><mi>&Zopf;</mi><mn>3</mn></msup></mrow></munder>
+        <mfrac><mn>1</mn><mrow><msup><mi mathvariant="bold">n</mi><mn>2</mn></msup><mo>&minus;</mo><msup><mi>q</mi><mn>2</mn></msup></mrow></mfrac>
+      </math>
+      <p>
+        The sum for the zeta function Z<sub>00</sub> diverges as written and is defined by analytic continuation.
+        It has a pole at every free level, q&sup2; = <b>n</b>&sup2;. The right panel plots both sides: the gray
+        <i>box function</i> depends only on L, while the orange curve is the amplitude, which knows nothing about the box.
+        Every crossing is an allowed energy, and those crossings are the blue curves on the left.
+        For the amplitude we use the effective-range expansion
+      </p>
+      <math display="block">
+        <mi>p</mi><mo>cot</mo><msub><mi>&delta;</mi><mn>0</mn></msub><mo>=</mo>
+        <mfrac><mn>1</mn><msub><mi>a</mi><mn>0</mn></msub></mfrac><mo>+</mo>
+        <mfrac><mn>1</mn><mn>2</mn></mfrac><msub><mi>r</mi><mn>0</mn></msub><msup><mi>p</mi><mn>2</mn></msup>
+      </math>
+      <p>
+        In this sign convention, common in lattice studies, a<sub>0</sub> &gt; 0 means attraction without a
+        bound state, and a bound state at p = i&kappa; appears when a<sub>0</sub> &lt; 0 with |a<sub>0</sub>| large
+        (for r<sub>0</sub> = 0, &kappa; = &minus;1/a<sub>0</sub>). A bound state shows up as a level below threshold
+        that approaches the infinite-volume binding energy as L grows, with corrections that fall off like
+        e<sup>&minus;&kappa;L</sup>.
+      </p>
+      <div class="key-idea">
+        A lattice calculation runs this logic in reverse. Each energy level computed on a given box gives one
+        value of p&nbsp;cot&nbsp;&delta;<sub>0</sub> at one momentum. Several volumes and moving frames give several points, an
+        amplitude is fitted through them, and its poles reveal bound states, virtual states or resonances.
+        This is the step behind lattice studies of hadron scattering, including
+        <a href="../../publications.html">my work on D<sup>(*)</sup>D<sub>s</sub><sup>(*)</sup> scattering</a>.
+      </div>
+      <p>
+        For a small scattering length, the lowest level has a simple expansion in 1/L, with
+        &mu; = m<sub>1</sub>m<sub>2</sub>/(m<sub>1</sub>+m<sub>2</sub>), c<sub>1</sub> = &minus;2.837297 and c<sub>2</sub> = 6.375183:
+      </p>
+      <math display="block">
+        <mi>&Delta;</mi><msub><mi>E</mi><mn>0</mn></msub><mo>=</mo>
+        <mo>&minus;</mo><mfrac><mrow><mn>2</mn><mi>&pi;</mi><msub><mi>a</mi><mn>0</mn></msub></mrow><mrow><mi>&mu;</mi><msup><mi>L</mi><mn>3</mn></msup></mrow></mfrac>
+        <mrow><mo>[</mo><mn>1</mn><mo>+</mo><msub><mi>c</mi><mn>1</mn></msub><mfrac><msub><mi>a</mi><mn>0</mn></msub><mi>L</mi></mfrac>
+        <mo>+</mo><msub><mi>c</mi><mn>2</mn></msub><msup><mrow><mo>(</mo><mfrac><msub><mi>a</mi><mn>0</mn></msub><mi>L</mi></mfrac><mo>)</mo></mrow><mn>2</mn></msup><mo>]</mo></mrow>
+        <mo>+</mo><mi>O</mi><mo stretchy="false">(</mo><msup><mi>L</mi><mrow><mo>&minus;</mo><mn>6</mn></mrow></msup><mo stretchy="false">)</mo>
+      </math>
+      <p>The dotted green curve shows this formula, drawn only where |a<sub>0</sub>|/L &lt; 0.3. It describes the level that starts at threshold. When a<sub>0</sub> &lt; 0 there is also a bound state below it, and the threshold level is pushed up.</p>
+
+      <h2>Things to try</h2>
+      <ul>
+        <li><b>Weak attraction vs weak repulsion.</b> The lowest level moves just below or just above threshold, and the shift falls off like 1/L<sup>3</sup>. The large-L formula sits right on top of the exact curve.</li>
+        <li><b>Watch a bound state form.</b> 1/a<sub>0</sub> slides from attraction, through the unitary limit (1/a<sub>0</sub> = 0, where the scattering length is infinite), to a bound state. The lowest level dives below threshold and flattens out at the binding energy.</li>
+        <li><b>Shallow bound state.</b> When the binding is weak, &kappa; is small and the lowest level needs a large box to settle. On small boxes it is hard to tell apart from a scattering state. This is one reason near-threshold states like the T<sub>cc</sub><sup>+</sup> are hard to pin down on the lattice.</li>
+        <li><b>Sweep the box size</b> and follow the right panel. Each level slides along the orange amplitude as L changes. Different volumes sample the amplitude at different momenta.</li>
+        <li><b>Effective range.</b> With a nonzero r<sub>0</sub> the orange line tilts, and higher levels shift by different amounts than the lowest one.</li>
+      </ul>
+
+      <h2>Scope and limitations</h2>
+      <p class="small muted">
+        This is the simplest version of the method: two spinless particles, zero total momentum, S-wave only (the
+        A<sub>1</sub><sup>+</sup> irrep, ignoring the mixing with l&nbsp;=&nbsp;4) and a single elastic channel. It also neglects
+        corrections that fall like e<sup>&minus;m<sub>&pi;</sub>L</sup>. Real analyses also use moving frames, include
+        spin and higher partial waves, and may need coupled channels. In this sign convention, an effective-range
+        amplitude with a<sub>0</sub> &lt; 0 always has a pole at &kappa; &asymp; &minus;1/a<sub>0</sub>. When |a<sub>0</sub>| is small that pole
+        lies far below threshold, outside the range where the expansion can be trusted (the tool hides levels more
+        than 160 MeV below threshold). Some channels have a left-hand cut close to threshold, from one-pion exchange
+        in DD<sup>*</sup> for example. Then the effective-range form fails near threshold and the quantization condition needs
+        more care. Finite-volume Lippmann&ndash;Schwinger methods are one way around this. The preset masses are physical
+        (PDG) values, not lattice ones. The zeta function is computed from its standard heat-kernel representation.
+      </p>
+      <p class="small muted">
+        References: M. L&uuml;scher, Commun. Math. Phys. 105 (1986) 153; M. L&uuml;scher, Nucl. Phys. B354 (1991) 531.
+      </p>
+    </section>
+  </main>
+
+  <footer id="site-footer"></footer>
+  <script src="../../assets/js/main.js"></script>
+  <script src="../../assets/vendor/plotly-2.35.2.min.js"></script>
+  <script src="../../assets/js/tools.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

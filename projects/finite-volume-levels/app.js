@@ -48,7 +48,9 @@
       font: { family: cssVar("--font-sans") || "system-ui", color: text, size: 13 },
       xaxis: { title: { text: "L (fm)" }, gridcolor: grid, zerolinecolor: grid, color: muted, range: [1.5, 6] },
       yaxis: { title: { text: rel ? "E − (m₁+m₂)  (MeV)" : "E  (MeV)" }, gridcolor: grid, zerolinecolor: grid, color: muted },
+      // Reserve space below the axes for a legend that wraps on narrow screens.
       legend: { orientation: "h", xref: "container", yref: "container", x: 0.02, y: 0.02, xanchor: "left", yanchor: "bottom", font: { color: muted } },
+      modebar: { bgcolor: "rgba(0,0,0,0)", color: muted, activecolor: cssVar("--accent") },
       hovermode: "x unified",
       shapes: [{
         type: "line", xref: "x", yref: "paper", x0: +Lin.value, x1: +Lin.value, y0: 0, y1: 1,
@@ -88,7 +90,9 @@
   function draw() {
     const r = compute();
     if (!r) return;
-    Plotly.react("plot", r.traces, layout(r.rel), { responsive: true, displaylogo: false });
+    Plotly.react("plot", r.traces, layout(r.rel), {
+      responsive: true, displaylogo: false, modeBarButtonsToRemove: ["select2d", "lasso2d", "autoScale2d"],
+    });
     renderTable(r.m1, r.m2, r.thr);
   }
 

@@ -1,0 +1,238 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>From correlators to energy levels · Tanishk Shrimal</title>
+  <meta name="description" content="Interactive model of lattice spectroscopy: Monte Carlo correlation matrices, effective masses, signal-to-noise decay, the GEVP and operator overlaps.">
+  <meta name="author" content="Tanishk Shrimal">
+  <meta property="og:title" content="From correlators to energy levels · Tanishk Shrimal">
+  <meta property="og:description" content="Interactive model of lattice spectroscopy: Monte Carlo correlation matrices, effective masses, signal-to-noise decay, the GEVP and operator overlaps.">
+  <meta property="og:type" content="website">
+  <meta name="twitter:card" content="summary">
+  <link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../../assets/css/style.css">
+  <script>try{var t=localStorage.getItem("theme");if(t)document.documentElement.dataset.theme=t;}catch(e){}</script>
+  <style>
+    .ens-head { display: grid; grid-template-columns: 1fr auto; gap: 18px 24px; align-items: start; }
+    .cfg-box { display: flex; flex-direction: column; align-items: center; gap: 4px; width: 132px; }
+    .cfg-box canvas { width: 128px; height: 128px; image-rendering: pixelated; border-radius: 8px; border: 1px solid var(--border); }
+    .cfg-box .small { text-align: center; line-height: 1.35; }
+    .ncfg { font-variant-numeric: tabular-nums; }
+    .ov-legend { display: flex; flex-wrap: wrap; gap: 4px 18px; font-size: 0.85rem; color: var(--text-muted); margin: 0 0 4px; }
+    .tick-swatch { display: inline-block; width: 14px; height: 0; border-top: 2.5px solid var(--text); vertical-align: middle; margin-right: 6px; }
+    .bar-swatch { display: inline-block; width: 10px; height: 10px; border-radius: 2px; vertical-align: -1px; margin-right: 2px; }
+    #overlaps { width: 100%; height: 240px; }
+    @media (max-width: 640px) {
+      .ens-head { grid-template-columns: 1fr; }
+      .cfg-box { flex-direction: row; width: auto; gap: 12px; }
+      .cfg-box canvas { width: 96px; height: 96px; }
+      .cfg-box .small { text-align: left; }
+    }
+  </style>
+</head>
+<body data-root="../../">
+  <header id="site-header"></header>
+
+  <main class="container wide">
+    <div class="page-head">
+      <p class="small" style="margin-bottom:6px"><a href="../index.html">All projects</a></p>
+      <h1>From correlators to energy levels</h1>
+      <p>
+        Lattice QCD does not hand you energies. It gives Monte Carlo estimates of Euclidean correlation functions,
+        which fall off as a sum of exponentials e<sup>&minus;E<sub>n</sub>t</sup>, one per state. This illustrative model
+        builds a correlation matrix from four known states, adds noise configuration by configuration, and lets
+        you compare two ways of reading off the spectrum: the effective mass of a single correlator, and the
+        generalized eigenvalue problem (GEVP) on a matrix of operators.
+      </p>
+    </div>
+
+    <div class="card">
+      <div class="ens-head">
+        <div>
+          <div class="app-controls">
+            <div class="field">
+              <label for="preset">Operator basis</label>
+              <select id="preset">
+                <option value="good">Good basis</option>
+                <option value="missing">No operator for state 1</option>
+                <option value="random">Random overlaps</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="nops">Operators M</label>
+              <select id="nops">
+                <option value="2">2</option>
+                <option value="3" selected>3</option>
+                <option value="4">4</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="eps">Noise per configuration &epsilon; = <span id="eps-val" class="val"></span></label>
+              <input id="eps" type="range" min="0" max="0.3" step="0.005" value="0.06">
+            </div>
+            <div class="field">
+              <label for="delta">Noise growth a&Delta; = <span id="delta-val" class="val"></span></label>
+              <input id="delta" type="range" min="0" max="0.2" step="0.005" value="0.1">
+            </div>
+            <div class="field">
+              <label for="t0">GEVP t<sub>0</sub>/a = <span id="t0-val" class="val"></span></label>
+              <input id="t0" type="range" min="1" max="6" step="1" value="2">
+            </div>
+          </div>
+          <div class="btn-row">
+            <button class="btn primary" id="play" type="button">Add configurations</button>
+            <button class="btn" id="reset" type="button">New ensemble</button>
+            <button class="btn" id="shuffle" type="button">Shuffle overlaps</button>
+            <span class="muted small ncfg" id="ncfg" aria-live="polite"></span>
+          </div>
+        </div>
+        <div class="cfg-box">
+          <canvas id="cfg-canvas" width="32" height="32" aria-hidden="true"></canvas>
+          <div class="small muted"><span id="cfg-label">configuration #0</span><br>(illustrative random field)</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="tool-grid" style="margin-top:14px">
+      <div class="card">
+        <h3 class="panel-title">Single correlator C<sub>11</sub>(t)</h3>
+        <p class="panel-sub">Effective mass of operator O<sub>1</sub> alone, on a zoomed axis. Dashed lines: the true E<sub>0</sub> and E<sub>1</sub>.</p>
+        <div id="meff" class="plot short" role="img" aria-label="Effective mass of the single correlator versus time"></div>
+      </div>
+      <div class="card">
+        <h3 class="panel-title">GEVP principal correlators</h3>
+        <p class="panel-sub">Effective masses of &lambda;<sub>n</sub>(t, t<sub>0</sub>) from the M&times;M matrix, one colour per level. In both plots, points with errors above 0.1 are not drawn.</p>
+        <div id="gevp" class="plot short" role="img" aria-label="GEVP effective masses versus time, one series per level"></div>
+        <p class="note" id="gevp-warn" hidden style="margin:8px 0 0"></p>
+      </div>
+    </div>
+
+    <div class="card" style="margin-top:14px">
+      <h3 class="panel-title">Operator overlaps per level</h3>
+      <p class="panel-sub">Normalized so that the operator with the largest overlap on each level is 1. Estimated from the GEVP eigenvectors at t = t<sub>0</sub>+3.</p>
+      <div class="ov-legend">
+        <span><span class="bar-swatch" style="background:var(--series-1)"></span><span class="bar-swatch" style="background:var(--series-2)"></span><span class="bar-swatch" style="background:var(--series-3)"></span> GEVP estimate (level colour)</span>
+        <span><span class="tick-swatch"></span>True overlap of the nearest state</span>
+      </div>
+      <div id="overlaps" role="img" aria-label="Normalized operator overlaps for each GEVP level"></div>
+      <div class="table-wrap" style="margin-top:10px">
+        <table class="levels" id="levels">
+          <thead><tr><th>Level</th><th>GEVP plateau aE</th><th>Nearest true state</th><th>True aE</th></tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+      <p class="small muted" id="plateau-note" style="margin:8px 0 0"></p>
+    </div>
+
+    <section class="explain">
+      <h2>Physical background</h2>
+      <p>
+        An interpolating operator O<sub>i</sub> creates every state with the right quantum numbers, each with its
+        own overlap Z<sub>i</sub><sup>n</sup> = &lang;0|O<sub>i</sub>|n&rang;. The correlation matrix is therefore a
+        sum of decaying exponentials:
+      </p>
+      <math display="block">
+        <msub><mi>C</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub><mo stretchy="false">(</mo><mi>t</mi><mo stretchy="false">)</mo>
+        <mo>=</mo>
+        <mo stretchy="false">&#x27E8;</mo><msub><mi>O</mi><mi>i</mi></msub><mo stretchy="false">(</mo><mi>t</mi><mo stretchy="false">)</mo><msubsup><mi>O</mi><mi>j</mi><mo>&#x2020;</mo></msubsup><mo stretchy="false">(</mo><mn>0</mn><mo stretchy="false">)</mo><mo stretchy="false">&#x27E9;</mo>
+        <mo>=</mo>
+        <munder><mo>&#x2211;</mo><mi>n</mi></munder>
+        <msubsup><mi>Z</mi><mi>i</mi><mi>n</mi></msubsup><msubsup><mi>Z</mi><mi>j</mi><mrow><mi>n</mi><mo>*</mo></mrow></msubsup>
+        <msup><mi>e</mi><mrow><mo>&#x2212;</mo><msub><mi>E</mi><mi>n</mi></msub><mi>t</mi></mrow></msup>
+      </math>
+      <p>
+        The simplest estimate of the ground-state energy is the effective mass of one correlator,
+      </p>
+      <math display="block">
+        <mi>a</mi><msub><mi>m</mi><mi>eff</mi></msub><mo stretchy="false">(</mo><mi>t</mi><mo stretchy="false">)</mo>
+        <mo>=</mo>
+        <mi>ln</mi><mo>&#x2061;</mo>
+        <mfrac><mrow><mi>C</mi><mo stretchy="false">(</mo><mi>t</mi><mo stretchy="false">)</mo></mrow><mrow><mi>C</mi><mo stretchy="false">(</mo><mi>t</mi><mo>+</mo><mi>a</mi><mo stretchy="false">)</mo></mrow></mfrac>
+        <mo>,</mo>
+      </math>
+      <p>
+        which reaches E<sub>0</sub> only once the excited states have died away. The leading correction falls like
+        e<sup>&minus;(E<sub>1</sub>&minus;E<sub>0</sub>)t</sup>, so when E<sub>1</sub> sits close to E<sub>0</sub>
+        (here a(E<sub>1</sub>&minus;E<sub>0</sub>) = 0.07) the plateau arrives late. Meanwhile the statistical
+        error grows: in this model the relative error of the ground-state signal grows like
+        e<sup>&Delta;t</sup>/&radic;N, where &Delta; is set by the slider and N is the number of configurations.
+        Nearly degenerate levels are common in two-hadron spectroscopy, where several two-meson levels can sit
+        close together.
+      </p>
+      <p>
+        The variational method uses a whole matrix of operators instead. Solving the generalized eigenvalue problem
+      </p>
+      <math display="block">
+        <mi>C</mi><mo stretchy="false">(</mo><mi>t</mi><mo stretchy="false">)</mo><msub><mi>v</mi><mi>n</mi></msub>
+        <mo>=</mo>
+        <msub><mi>&#x3BB;</mi><mi>n</mi></msub><mo stretchy="false">(</mo><mi>t</mi><mo>,</mo><msub><mi>t</mi><mn>0</mn></msub><mo stretchy="false">)</mo>
+        <mi>C</mi><mo stretchy="false">(</mo><msub><mi>t</mi><mn>0</mn></msub><mo stretchy="false">)</mo><msub><mi>v</mi><mi>n</mi></msub>
+        <mo>,</mo>
+        <mspace width="1em"></mspace>
+        <msub><mi>&#x3BB;</mi><mi>n</mi></msub><mo stretchy="false">(</mo><mi>t</mi><mo>,</mo><msub><mi>t</mi><mn>0</mn></msub><mo stretchy="false">)</mo>
+        <mo>&#x221D;</mo>
+        <msup><mi>e</mi><mrow><mo>&#x2212;</mo><msub><mi>E</mi><mi>n</mi></msub><mo stretchy="false">(</mo><mi>t</mi><mo>&#x2212;</mo><msub><mi>t</mi><mn>0</mn></msub><mo stretchy="false">)</mo></mrow></msup>
+      </math>
+      <p>
+        gives one principal correlator &lambda;<sub>n</sub> per level, each dominated by a single state. With M
+        operators the corrections to the n-th effective energy fall like e<sup>&minus;(E<sub>M</sub>&minus;E<sub>n</sub>)t</sup>
+        for t<sub>0</sub> &ge; t/2, where E<sub>M</sub> is the first state the basis cannot resolve (Blossier et al.).
+        The eigenvectors also give the overlaps: Z<sub>i</sub><sup>n</sup> is proportional to
+        (C(t)v<sub>n</sub>)<sub>i</sub>, and the normalization drops out once each level is scaled so that its
+        largest overlap is 1.
+      </p>
+
+      <div class="key-idea">
+        The GEVP can only find states that the operator basis overlaps with. A level whose overlaps are tiny is not
+        flagged as missing. The remaining levels simply plateau at other energies, and nothing in the plots warns you.
+      </div>
+
+      <h2>Things to try</h2>
+      <ol>
+        <li><b>Contamination.</b> With the default settings, compare the two plots once a few hundred configurations
+          are in. The single correlator creeps down towards E<sub>0</sub> from above and is still above it when the
+          noise takes over. GEVP level 0 plateaus within a few time slices.</li>
+        <li><b>Signal-to-noise.</b> Set a&Delta; to 0 and then to 0.2 (the same configurations are reused, only
+          the noise scale changes). With a&Delta; = 0.2 the useful time range ends near t/a &asymp; 10.</li>
+        <li><b>A missing operator.</b> Choose <i>No operator for state 1</i>. Every operator now has an overlap of at
+          most 0.02 with the state at aE<sub>1</sub> = 0.52. The GEVP shows no level there: level 1 plateaus near
+          aE = 0.70, and the table matches it to state 2. In two-hadron spectroscopy this is what happens when the
+          basis lacks operators with the structure of a particular level, for example two-meson operators.</li>
+        <li><b>Too few operators.</b> Set M = 2 with the good basis. Level 1 now approaches its plateau from above,
+          because states 2 and 3 are not resolved. Increase M to 4 to see it settle earlier.</li>
+        <li><b>The choice of t<sub>0</sub>.</b> A larger t<sub>0</sub> suppresses the excited-state corrections
+          but makes C(t<sub>0</sub>) noisier. Try t<sub>0</sub>/a = 6 with M = 4, a large &epsilon; and a fresh
+          ensemble: C(t<sub>0</sub>) is then often not positive definite, and the GEVP cannot be solved.</li>
+      </ol>
+
+      <h2>Model assumptions</h2>
+      <ul>
+        <li>The time direction is open: there is no backward-propagating term, and nothing wraps around the time
+          extent.</li>
+        <li>The model contains four states with illustrative energies and real-valued operator overlaps.</li>
+        <li>The noise is Gaussian, correlated between neighbouring time slices (AR(1), &rho; = 0.8) and partly
+          shared between matrix elements. Real lattice noise is not Gaussian at large t, and its size is set by
+          the physics of the channel rather than by a slider.</li>
+        <li>Configurations are independent (no autocorrelation), and errors come from a binned jackknife with up
+          to 20 bins. The plateau values in the table are plain averages over a fixed window, not fits.</li>
+        <li>The square picture is an illustration of &ldquo;one configuration&rdquo; only. It is a random smooth
+          field, not a gauge field.</li>
+      </ul>
+
+      <h2>References</h2>
+      <ul class="small">
+        <li>C. Michael, <i>Adjoint sources in lattice gauge theory</i>, Nucl. Phys. B259 (1985) 58.</li>
+        <li>M. L&uuml;scher and U. Wolff, <i>How to calculate the elastic scattering matrix in two-dimensional quantum field theories by numerical simulation</i>, Nucl. Phys. B339 (1990) 222.</li>
+        <li>B. Blossier, M. Della Morte, G. von Hippel, T. Mendes and R. Sommer, <i>On the generalized eigenvalue method for energies and matrix elements in lattice field theory</i>, JHEP 04 (2009) 094.</li>
+      </ul>
+    </section>
+  </main>
+
+  <footer id="site-footer"></footer>
+  <script src="../../assets/js/main.js"></script>
+  <script src="../../assets/vendor/plotly-2.35.2.min.js"></script>
+  <script src="../../assets/js/tools.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,268 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Gauge links, Wilson loops and confinement · Tanishk Shrimal</title>
+  <meta name="description" content="A live Monte Carlo simulation of two-dimensional U(1) lattice gauge theory: link variables, plaquettes, gauge invariance, Wilson loops and the area law, checked against the exact solution.">
+  <meta name="author" content="Tanishk Shrimal">
+  <meta property="og:title" content="Gauge links, Wilson loops and confinement · Tanishk Shrimal">
+  <meta property="og:description" content="A live Monte Carlo simulation of two-dimensional U(1) lattice gauge theory: link variables, plaquettes, gauge invariance, Wilson loops and the area law.">
+  <meta property="og:type" content="website">
+  <meta name="twitter:card" content="summary">
+  <link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../../assets/css/style.css">
+  <script>try{var t=localStorage.getItem("theme");if(t)document.documentElement.dataset.theme=t;}catch(e){}</script>
+  <style>
+    /* Tool-specific layout */
+    #lattice { margin: 0 auto; cursor: crosshair; touch-action: manipulation; }
+    #lattice:focus-visible { outline-offset: 4px; }
+    .legend-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 22px; margin-top: 12px; font-size: 0.82rem; color: var(--text-muted); }
+    .cbar { display: inline-flex; align-items: center; gap: 8px; }
+    .cbar-scale { display: inline-flex; flex-direction: column; width: 120px; }
+    .cbar-ramp { height: 9px; border-radius: 3px; background: linear-gradient(90deg, var(--seq-lo), var(--seq-hi)); border: 1px solid var(--border); }
+    .cbar-ticks { display: flex; justify-content: space-between; font-size: 0.74rem; font-variant-numeric: tabular-nums; }
+    .needle-key { display: inline-flex; align-items: center; gap: 6px; }
+    .needle-key svg { width: 18px; height: 18px; color: var(--text); }
+    .live-line { margin: 10px 0 0; font-size: 0.88rem; color: var(--text-muted); min-height: 1.4em; font-variant-numeric: tabular-nums; }
+    .live-line b { color: var(--text); font-weight: 600; }
+    #gauge-status { margin: 10px 0 0; font-size: 0.88rem; color: var(--text-muted); min-height: 1.4em; }
+    .controls-card .app-controls { margin-bottom: 12px; }
+    .loop-pick { display: flex; align-items: center; gap: 6px; }
+  </style>
+</head>
+<body data-root="../../">
+  <header id="site-header"></header>
+
+  <main class="container wide">
+    <div class="page-head">
+      <p class="small" style="margin-bottom:6px"><a href="../index.html">All projects</a></p>
+      <h1>Gauge links, Wilson loops and confinement</h1>
+      <p>
+        A live Monte Carlo simulation of the simplest lattice gauge theory: compact U(1) in two dimensions.
+        It shows what link variables and plaquettes are, why only closed loops of links are physical, and how
+        Wilson loops reveal a linear, confining potential. This model can be solved exactly, so every
+        measurement below is checked against the exact answer.
+      </p>
+    </div>
+
+    <div class="card controls-card">
+      <div class="app-controls">
+        <div class="field">
+          <label for="beta">Coupling &beta; = <span id="beta-val" class="val"></span></label>
+          <input id="beta" type="range" min="0.2" max="8" step="0.05" value="2">
+        </div>
+        <div class="field">
+          <label for="speed">Speed: <span id="speed-val" class="val"></span> sweeps/s</label>
+          <input id="speed" type="range" min="1" max="60" step="1" value="12">
+        </div>
+        <div class="field">
+          <label for="size">Lattice</label>
+          <select id="size">
+            <option value="12">12 &times; 12</option>
+            <option value="16">16 &times; 16</option>
+            <option value="24">24 &times; 24</option>
+            <option value="32">32 &times; 32</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="loopR">Highlighted loop R &times; T</label>
+          <div class="loop-pick">
+            <select id="loopR" aria-label="Loop extent R"></select>
+            <span class="muted">&times;</span>
+            <select id="loopT" aria-label="Loop extent T"></select>
+          </div>
+        </div>
+      </div>
+      <div class="btn-row">
+        <button class="btn primary" id="play" type="button" aria-pressed="false">Play</button>
+        <button class="btn" id="step" type="button">Step one sweep</button>
+        <button class="btn" id="hot" type="button">Hot start</button>
+        <button class="btn" id="cold" type="button">Cold start</button>
+        <button class="btn" id="gauge" type="button">Gauge transformation</button>
+      </div>
+      <p id="gauge-status" aria-live="polite"></p>
+    </div>
+
+    <div class="tool-grid" style="margin-top:14px">
+      <div class="card">
+        <h2 class="panel-title">The lattice</h2>
+        <p class="panel-sub">Click or drag to move the outlined Wilson loop (arrow keys also work). Periodic: the right edge continues on the left, the top on the bottom.</p>
+        <div class="canvas-box">
+          <canvas id="lattice" tabindex="0" role="img"
+            aria-label="Square lattice. Squares are colored by plaquette action density, needles on the links show the link angles, and an outlined rectangle marks the selected Wilson loop."></canvas>
+        </div>
+        <div class="legend-row">
+          <span class="cbar">
+            <span>1 &minus; cos <i>&theta;</i><sub>P</sub></span>
+            <span class="cbar-scale"><span class="cbar-ramp"></span><span class="cbar-ticks"><span>0</span><span>1</span><span>2</span></span></span>
+          </span>
+          <span class="needle-key">
+            <svg viewBox="0 0 18 18" aria-hidden="true"><circle cx="9" cy="12" r="1.6" fill="currentColor"/><path d="M9 12 L13 5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+            <span>link angle <i>&theta;</i> (0 points up, counter-clockwise positive)</span>
+          </span>
+          <span class="needle-key"><span class="swatch" style="color:var(--accent);height:3px"></span><span>Wilson loop</span></span>
+        </div>
+        <p class="live-line" id="loop-readout"></p>
+        <p class="live-line" id="hover-readout">Hover over a square to read its plaquette angle.</p>
+      </div>
+
+      <div class="card">
+        <h2 class="panel-title">Average plaquette vs Monte Carlo time</h2>
+        <p class="panel-sub">Each point is one configuration. The shaded sweeps are thermalization and are not used in averages.</p>
+        <div id="plaq-plot" class="plot short" role="img" aria-label="Average plaquette for each sweep, with the exact value as a dashed line"></div>
+        <div class="readouts">
+          <div class="readout"><span>Measured &lang;cos <i>&theta;</i><sub>P</sub>&rang;</span><b id="plaq-meas">&ndash;</b></div>
+          <div class="readout"><span>Exact <i>I</i><sub>1</sub>(&beta;)/<i>I</i><sub>0</sub>(&beta;)</span><b id="plaq-exact">&ndash;</b></div>
+          <div class="readout"><span>Measurements</span><b id="plaq-n">0</b></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card" style="margin-top:14px">
+      <h2 class="panel-title">Area law: &minus;ln&thinsp;&lang;<i>W</i>(<i>R</i>,<i>T</i>)&rang; against loop area</h2>
+      <p class="panel-sub">Loops of every shape up to 5 &times; 5, averaged over all positions and both orientations. A straight line through the origin is the area law, and its slope is the string tension &sigma;.</p>
+      <div id="area-plot" class="plot short" role="img" aria-label="Minus log of the Wilson loop average against loop area, with the exact straight line"></div>
+      <div class="readouts">
+        <div class="readout"><span>Exact &sigma; = &minus;ln(<i>I</i><sub>1</sub>/<i>I</i><sub>0</sub>)</span><b id="sigma-exact">&ndash;</b></div>
+        <div class="readout"><span>Fitted slope</span><b id="sigma-fit">&ndash;</b></div>
+        <div class="readout"><span>Loop shapes shown</span><b id="shapes-shown">&ndash;</b></div>
+      </div>
+      <p class="live-line" id="area-note"></p>
+    </div>
+
+    <div class="explain">
+      <h2>Links, plaquettes and the Wilson action</h2>
+      <p>
+        On the lattice the gauge field lives on the links between neighbouring sites. Each link carries a phase
+        <i>U</i><sub>&mu;</sub>(<i>x</i>)&nbsp;=&nbsp;e<sup><i>i&theta;</i><sub>&mu;</sub>(<i>x</i>)</sup>, drawn here as a
+        needle pointing in the direction of the angle <i>&theta;</i>. The link is a parallel transporter: it is the
+        phase a charged particle picks up when it hops between the two sites. For smooth fields
+        <i>&theta;</i><sub>&mu;</sub>(<i>x</i>)&nbsp;&asymp;&nbsp;<i>a</i>&thinsp;<i>A</i><sub>&mu;</sub>(<i>x</i>), with
+        <i>a</i> the lattice spacing and the charge absorbed into <i>A</i>.
+      </p>
+      <p>
+        The smallest closed loop of links is the plaquette. Its angle is a lattice curl: for smooth fields
+        <i>&theta;</i><sub>P</sub>&nbsp;&asymp;&nbsp;<i>a</i><sup>2</sup><i>F</i><sub>12</sub>, the magnetic flux through the
+        square. Wilson's action adds up the plaquettes:
+      </p>
+      <math display="block">
+        <mi>S</mi><mo>=</mo><mi>&beta;</mi>
+        <munder><mo>&sum;</mo><mi>P</mi></munder>
+        <mo stretchy="false">(</mo><mn>1</mn><mo>&minus;</mo><mi>cos</mi><mspace width="0.2em"></mspace><msub><mi>&theta;</mi><mi>P</mi></msub><mo stretchy="false">)</mo>
+        <mo>,</mo><mspace width="1.2em"></mspace>
+        <msub><mi>&theta;</mi><mi>P</mi></msub><mo>=</mo>
+        <msub><mi>&theta;</mi><mn>1</mn></msub><mo stretchy="false">(</mo><mi>x</mi><mo stretchy="false">)</mo><mo>+</mo>
+        <msub><mi>&theta;</mi><mn>2</mn></msub><mo stretchy="false">(</mo><mi>x</mi><mo>+</mo><mover accent="true"><mn>1</mn><mo>^</mo></mover><mo stretchy="false">)</mo><mo>&minus;</mo>
+        <msub><mi>&theta;</mi><mn>1</mn></msub><mo stretchy="false">(</mo><mi>x</mi><mo>+</mo><mover accent="true"><mn>2</mn><mo>^</mo></mover><mo stretchy="false">)</mo><mo>&minus;</mo>
+        <msub><mi>&theta;</mi><mn>2</mn></msub><mo stretchy="false">(</mo><mi>x</mi><mo stretchy="false">)</mo>
+      </math>
+      <p>
+        For small angles 1&nbsp;&minus;&nbsp;cos&nbsp;<i>&theta;</i><sub>P</sub>&nbsp;&asymp;&nbsp;<i>&theta;</i><sub>P</sub><sup>2</sup>/2, and the
+        sum becomes the continuum Maxwell action &frac12;&int;d<sup>2</sup><i>x</i>&thinsp;<i>F</i><sub>12</sub><sup>2</sup>/<i>e</i><sup>2</sup>
+        when &beta;&nbsp;=&nbsp;1/(<i>e</i><sup>2</sup><i>a</i><sup>2</sup>). Large &beta; therefore means a fine lattice and weak
+        coupling. (Four-dimensional SU(3) uses the same construction with &beta;&nbsp;=&nbsp;6/<i>g</i><sup>2</sup>.) The colors
+        of the squares show 1&nbsp;&minus;&nbsp;cos&nbsp;<i>&theta;</i><sub>P</sub>.
+      </p>
+
+      <h2>Gauge invariance</h2>
+      <p>
+        A gauge transformation rotates the phase at every site by its own arbitrary angle &alpha;(<i>x</i>), which changes each link to
+        <i>&theta;</i><sub>&mu;</sub>(<i>x</i>)&nbsp;+&nbsp;&alpha;(<i>x</i>)&nbsp;&minus;&nbsp;&alpha;(<i>x</i>+<i>&mu;&#770;</i>).
+        Every link changes, but around any closed loop the &alpha;'s cancel in pairs. Plaquettes, the action and
+        Wilson loops are therefore unchanged, and only such closed-loop quantities are physical. Press
+        <b>Gauge transformation</b>: the needles swing to new directions while the colors and every number stay where they are.
+      </p>
+
+      <h2>Importance sampling</h2>
+      <p>
+        The simulation generates configurations with probability proportional to e<sup>&minus;<i>S</i></sup>. It uses the
+        heat-bath algorithm: each link in turn is redrawn from its exact distribution given its neighbours. Here that is a
+        von Mises distribution &prop;&nbsp;exp[&beta;|&Sigma;|&thinsp;cos(<i>&theta;</i>&nbsp;&minus;&nbsp;&phi;)], where &Sigma; collects the
+        rest of the two plaquettes that contain the link. One sweep updates every link once. Averages over many sweeps
+        approximate the path integral. The first 20 sweeps after any change are discarded as thermalization, and error bars
+        come from a jackknife over 20 blocks of consecutive sweeps, which absorbs most of the autocorrelation.
+      </p>
+
+      <h2>Wilson loops and confinement</h2>
+      <p>
+        The Wilson loop <i>W</i>(<i>R</i>,<i>T</i>) is the product of the links around an <i>R</i>&nbsp;&times;&nbsp;<i>T</i> rectangle.
+        Here its expectation value is &lang;cos(sum of the link angles around the loop)&rang;. If one side is read as time, the loop
+        describes a static charge and anticharge created a distance <i>R</i> apart, propagating for a time <i>T</i> and then
+        annihilating. For long times
+      </p>
+      <math display="block">
+        <mo stretchy="false">&lang;</mo><mi>W</mi><mo stretchy="false">(</mo><mi>R</mi><mo>,</mo><mi>T</mi><mo stretchy="false">)</mo><mo stretchy="false">&rang;</mo>
+        <mo>&sim;</mo>
+        <msup><mi>e</mi><mrow><mo>&minus;</mo><mi>V</mi><mo stretchy="false">(</mo><mi>R</mi><mo stretchy="false">)</mo><mspace width="0.1em"></mspace><mi>T</mi></mrow></msup>
+        <mo>,</mo>
+      </math>
+      <p>
+        where <i>V</i>(<i>R</i>) is the energy of the static pair. If &lang;<i>W</i>&rang; falls off with the area,
+        &lang;<i>W</i>&rang;&nbsp;&sim;&nbsp;e<sup>&minus;&sigma;<i>RT</i></sup>, then <i>V</i>(<i>R</i>)&nbsp;=&nbsp;&sigma;<i>R</i>. The energy then grows
+        linearly with the separation, so the charges can never be pulled apart. This area law is Wilson's criterion for
+        confinement, and &sigma; is the string tension.
+      </p>
+
+      <h2>Why this model is exactly solvable</h2>
+      <p>
+        In two dimensions one can fix a gauge in which the plaquette angles become independent variables, each with weight
+        e<sup>&beta;&thinsp;cos&thinsp;<i>&theta;</i><sub>P</sub></sup>. A loop enclosing <i>A</i> plaquettes is then a product of
+        <i>A</i> independent factors, which gives
+      </p>
+      <math display="block">
+        <mo stretchy="false">&lang;</mo><mi>cos</mi><mspace width="0.2em"></mspace><msub><mi>&theta;</mi><mi>P</mi></msub><mo stretchy="false">&rang;</mo><mo>=</mo>
+        <mfrac><mrow><msub><mi>I</mi><mn>1</mn></msub><mo stretchy="false">(</mo><mi>&beta;</mi><mo stretchy="false">)</mo></mrow><mrow><msub><mi>I</mi><mn>0</mn></msub><mo stretchy="false">(</mo><mi>&beta;</mi><mo stretchy="false">)</mo></mrow></mfrac>
+        <mo>,</mo><mspace width="1.2em"></mspace>
+        <mo stretchy="false">&lang;</mo><mi>W</mi><mo stretchy="false">(</mo><mi>R</mi><mo>,</mo><mi>T</mi><mo stretchy="false">)</mo><mo stretchy="false">&rang;</mo><mo>=</mo>
+        <msup><mrow><mo>(</mo><mfrac><mrow><msub><mi>I</mi><mn>1</mn></msub><mo stretchy="false">(</mo><mi>&beta;</mi><mo stretchy="false">)</mo></mrow><mrow><msub><mi>I</mi><mn>0</mn></msub><mo stretchy="false">(</mo><mi>&beta;</mi><mo stretchy="false">)</mo></mrow></mfrac><mo>)</mo></mrow><mrow><mi>R</mi><mi>T</mi></mrow></msup>
+        <mo>,</mo><mspace width="1.2em"></mspace>
+        <mi>&sigma;</mi><mo>=</mo><mo>&minus;</mo><mi>ln</mi><mspace width="0.2em"></mspace>
+        <mfrac><mrow><msub><mi>I</mi><mn>1</mn></msub><mo stretchy="false">(</mo><mi>&beta;</mi><mo stretchy="false">)</mo></mrow><mrow><msub><mi>I</mi><mn>0</mn></msub><mo stretchy="false">(</mo><mi>&beta;</mi><mo stretchy="false">)</mo></mrow></mfrac>
+      </math>
+      <p>
+        with <i>I<sub>n</sub></i> the modified Bessel functions. Two-dimensional U(1) therefore obeys an exact area law at every
+        &beta;. At large &beta;, &sigma;&nbsp;&asymp;&nbsp;1/(2&beta;), so in physical units &sigma;/<i>a</i><sup>2</sup>&nbsp;&rarr;&nbsp;<i>e</i><sup>2</sup>/2.
+        That is ordinary electrostatics in one space dimension: the field lines between two charges have nowhere to spread,
+        so even the Coulomb potential is linear. On this periodic <i>N</i>&nbsp;&times;&nbsp;<i>N</i> lattice the exact results
+        receive corrections of order (<i>I</i><sub>1</sub>/<i>I</i><sub>0</sub>)<sup><i>N</i><sup>2</sup>&minus;<i>A</i></sup>, far too
+        small to see here.
+      </p>
+
+      <h2>Things to try</h2>
+      <ul>
+        <li><b>Cold start at &beta; = 2.</b> The plaquette starts at 1 and relaxes to the exact 0.698 within a few sweeps. A hot
+          start (random angles) relaxes to the same value from below. The equilibrium does not depend on where you start.</li>
+        <li><b>Gauge transformation.</b> Every needle moves, yet the colors, the loop value and the plots do not change.</li>
+        <li><b>&beta; = 0.5 versus &beta; = 6.</b> At small &beta; the field is rough, &sigma; is large and only the smallest loops
+          rise above the noise. At large &beta; the field is smooth, &sigma; is small, and loops up to 5&nbsp;&times;&nbsp;5 come out cleanly.</li>
+        <li><b>Same area, different shape.</b> On the area-law plot the 1&nbsp;&times;&nbsp;4 and 2&nbsp;&times;&nbsp;2 loops agree: in two
+          dimensions only the area matters.</li>
+        <li><b>One loop, many configurations.</b> Set the loop to 3&nbsp;&times;&nbsp;3 and watch its value jump from sweep to sweep.
+          Only the average over many configurations follows the area law.</li>
+      </ul>
+
+      <h2>Scope and limitations</h2>
+      <p>
+        Real QCD is SU(3) gauge theory in four dimensions, with quarks. There the static potential is not purely linear:
+        at short distances gluon exchange adds a Coulomb-like term, <i>V</i>(<i>R</i>)&nbsp;&asymp;&nbsp;&minus;<i>A</i>/<i>R</i>&nbsp;+&nbsp;&sigma;<i>R</i>&nbsp;+&nbsp;const
+        (the Cornell form), with &sigma; roughly 1&nbsp;GeV/fm. Compact U(1) in four dimensions confines only at strong coupling
+        and has an ordinary Coulomb phase at weak coupling (the transition is near &beta;&nbsp;&asymp;&nbsp;1). For SU(3), Monte Carlo
+        studies find no transition between strong and weak coupling, so confinement survives into the continuum limit.
+        With dynamical quarks the string eventually breaks into two mesons. This page also uses a single small lattice and a
+        simple blocking analysis for autocorrelations.
+      </p>
+      <p class="small muted">
+        Reference: K. G. Wilson, <a href="https://doi.org/10.1103/PhysRevD.10.2445" target="_blank" rel="noopener">Confinement of quarks</a>,
+        Phys. Rev. D 10 (1974) 2445.
+      </p>
+    </div>
+  </main>
+
+  <footer id="site-footer"></footer>
+  <script src="../../assets/js/main.js"></script>
+  <script src="../../assets/vendor/plotly-2.35.2.min.js"></script>
+  <script src="../../assets/js/tools.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
