@@ -13,7 +13,6 @@ Educational models and calculators accompany the research pages. Their assumptio
 | [Lüscher’s quantization condition](https://tanishk-shrimal.github.io/website/projects/luscher-qc/) | Scattering amplitudes, finite-volume spectra and bound states. |
 | [From correlators to energy levels](https://tanishk-shrimal.github.io/website/projects/correlators-gevp/) | Effective masses, statistical noise and the generalized eigenvalue problem. |
 | [Wilson loops and confinement](https://tanishk-shrimal.github.io/website/projects/wilson-loops/) | A two-dimensional U(1) simulation illustrating gauge invariance and the area law. |
-| [Two-meson levels in a finite box](https://tanishk-shrimal.github.io/website/projects/finite-volume-levels/) | Non-interacting two-meson energies as a function of box size. |
 
 ## Local preview
 

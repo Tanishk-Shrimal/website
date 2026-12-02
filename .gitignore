@@ -6,3 +6,4 @@ Thumbs.db
 __pycache__/
 *.py[cod]
 /projects/ml-phase-transition/
+/projects/finite-volume-levels/
