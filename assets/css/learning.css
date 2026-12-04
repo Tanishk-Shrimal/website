@@ -1,0 +1,48 @@
+.learning-intro { max-width: 48em; }
+.lesson-nav { display: flex; flex-wrap: wrap; gap: 8px; margin: 18px 0 24px; }
+.learning-section { margin-top: 30px; scroll-margin-top: 84px; }
+.learning-section > h2 { margin-top: 0; }
+.learning-controls { margin-bottom: 12px; gap: 16px 24px; }
+.learning-controls select { max-width: 100%; }
+.learning-controls input[type="range"] { width: 180px; }
+.learning-controls .check-field { flex-direction: row; align-items: center; align-self: center; }
+.learning-actions { margin-top: 12px; }
+.learning-status { min-height: 1.65em; margin: 12px 0 0; color: var(--text-muted); font-size: 0.9rem; }
+.experiment-buttons { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+.experiment-buttons button[aria-pressed="true"] { background: var(--accent-soft); border-color: var(--accent); color: var(--accent-text); }
+.lesson-prompt { margin: 0 0 18px; padding: 14px 18px; border-left: 3px solid var(--accent); background: var(--bg-soft); border-radius: 0 8px 8px 0; }
+.lesson-prompt p { margin: 0; max-width: 58em; }
+.learning-metrics { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 150px), 1fr)); gap: 10px; margin: 14px 0 20px; }
+.learning-metric { border: 1px solid var(--border); border-radius: 8px; padding: 10px 14px; background: var(--bg-elev); }
+.learning-metric span { display: block; color: var(--text-muted); font-size: 0.85rem; }
+.learning-metric strong { font-size: 1.15rem; font-variant-numeric: tabular-nums; }
+.learning-panels { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr)); gap: 16px; }
+.learning-panels > * { min-width: 0; }
+.learning-panels > .card + .card { margin-top: 0; }
+.learning-canvas { display: block; width: 100%; height: auto; aspect-ratio: 1; }
+.learning-canvas[tabindex] { cursor: crosshair; }
+.learning-caption { color: var(--text-muted); font-size: 0.85rem; margin: 8px 0 0; }
+.learning-legend { display: flex; flex-wrap: wrap; gap: 8px 18px; margin: 10px 0 0; font-size: 0.85rem; color: var(--text-muted); }
+.learning-legend i { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 5px; background: currentColor; }
+.learning-legend .hollow { background: transparent; border: 1.5px solid currentColor; }
+.neuron-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(96px, 1fr)); gap: 10px; margin-top: 12px; }
+.neuron-tile { margin: 0; padding: 8px; border: 1px solid var(--border); border-radius: 8px; }
+.neuron-tile canvas { width: 100%; height: auto; display: block; }
+.neuron-tile figcaption { text-align: center; font-size: 0.82rem; color: var(--text-muted); }
+.learning-equation { overflow-x: auto; padding: 12px; margin: 16px 0; text-align: center; background: var(--bg-soft); border-radius: 8px; font-family: var(--font-mono); font-size: 0.95rem; }
+.learning-details { margin-top: 30px; padding: 20px 22px; border: 1px solid var(--border); background: var(--bg-elev); border-radius: var(--radius); scroll-margin-top: 84px; }
+.learning-details > summary { font-size: 1.2rem; font-weight: 650; cursor: pointer; }
+.learning-details[open] > summary { margin-bottom: 18px; }
+.learning-details > p { max-width: 56em; }
+.sampling-table { border-collapse: collapse; width: 100%; font-variant-numeric: tabular-nums; font-size: 0.9rem; margin: 16px 0; }
+.sampling-table th, .sampling-table td { padding: 8px 12px; border-bottom: 1px solid var(--border); text-align: left; white-space: nowrap; }
+.sampling-table th { color: var(--text-muted); font-weight: 550; }
+.learning-footnotes { max-width: 52em; margin-top: 30px; }
+.learning-footnotes h2 { font-size: 1.2rem; }
+.learning-footnotes li { margin-bottom: 8px; }
+@media (max-width: 600px) {
+  .learning-panels > .card { padding: 16px 14px; }
+  .learning-controls { gap: 14px 18px; }
+  .learning-controls .field { max-width: 100%; }
+  .learning-details { padding: 18px 14px; }
+}

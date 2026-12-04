@@ -10,6 +10,8 @@ Educational models and calculators accompany the research pages. Their assumptio
 
 | Project | Description |
 | --- | --- |
+| [How a neural network learns](https://tanishk-shrimal.github.io/website/projects/neural-network/) | Decision boundaries, hidden features, gradient descent and generalization. |
+| [Learning a distribution with normalizing flows](https://tanishk-shrimal.github.io/website/projects/normalizing-flows/) | Invertible maps, density estimation and Metropolis-corrected sampling. |
 | [Lüscher’s quantization condition](https://tanishk-shrimal.github.io/website/projects/luscher-qc/) | Scattering amplitudes, finite-volume spectra and bound states. |
 | [From correlators to energy levels](https://tanishk-shrimal.github.io/website/projects/correlators-gevp/) | Effective masses, statistical noise and the generalized eigenvalue problem. |
 | [Wilson loops and confinement](https://tanishk-shrimal.github.io/website/projects/wilson-loops/) | A two-dimensional U(1) simulation illustrating gauge invariance and the area law. |
@@ -34,6 +36,10 @@ Open [localhost:8000](http://localhost:8000) in a browser. Python is only needed
 - `404.html`: custom error page for GitHub Pages.
 
 The site is published from the root of the `main` branch using GitHub Pages. Internal links use relative paths to support the `/website/` project URL.
+
+## Numerical checks
+
+The learning projects use small numerical models implemented in browser JavaScript. After starting the local preview, open [the numerical checks](http://localhost:8000/tests/learning-math.html) to verify gradients, inverse maps, likelihood training and sampling statistics.
 
 ## Acknowledgements
 

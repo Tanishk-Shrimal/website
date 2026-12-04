@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>Learning-model numerical checks</title>
+  <style>body{max-width:55rem;margin:3rem auto;padding:0 1rem;font:17px/1.6 system-ui}button{font:inherit;padding:.4rem 1rem}pre{white-space:pre-wrap} .pass{color:#176328}.fail{color:#ad192b}</style>
+</head>
+<body>
+  <h1>Learning-model numerical checks</h1>
+  <p>These checks exercise finite-difference derivatives, invertibility, density normalization, training and Metropolis correction. They run locally in the browser.</p>
+  <button type="button" id="run">Run checks</button>
+  <pre id="results" role="status">Ready.</pre>
+  <script src="../assets/js/learning-math.js"></script>
+  <script src="learning-math.js"></script>
+  <script>
+    document.getElementById('run').addEventListener('click',async function(){
+      this.disabled=true;document.getElementById('results').textContent='Running…';
+      try{const r=await runLearningChecks();document.getElementById('results').textContent=r.map(x=>(x.ok?'PASS ':'FAIL ')+x.name+' '+JSON.stringify(x.detail)).join('\n');document.getElementById('results').className=r.every(x=>x.ok)?'pass':'fail';}
+      catch(e){document.getElementById('results').textContent=e.stack;document.getElementById('results').className='fail';}
+      finally{this.disabled=false;}
+    });
+  </script>
+</body>
+</html>

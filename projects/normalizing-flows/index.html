@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Learning a distribution with normalizing flows · Tanishk Shrimal</title>
+  <meta name="description" content="Explore invertible transformations, probability densities and a trainable normalizing flow, then compare local and flow-based Monte Carlo sampling.">
+  <meta name="author" content="Tanishk Shrimal">
+  <meta property="og:title" content="Learning a distribution with normalizing flows · Tanishk Shrimal">
+  <meta property="og:description" content="Transform Gaussian noise, learn a target density and investigate Metropolis-corrected flow proposals.">
+  <meta property="og:type" content="website">
+  <meta name="twitter:card" content="summary">
+  <link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../../assets/css/style.css">
+  <link rel="stylesheet" href="../../assets/css/learning.css">
+  <script>try{var t=localStorage.getItem("theme");if(t)document.documentElement.dataset.theme=t;}catch(e){}</script>
+</head>
+<body data-root="../../">
+  <header id="site-header"></header>
+  <main class="container wide">
+    <div class="page-head learning-intro">
+      <p class="small"><a href="../index.html">All projects</a></p>
+      <h1>Learning a distribution with normalizing flows</h1>
+      <p>A normalizing flow turns simple random numbers into samples from a more complicated distribution. Its transformations are invertible, so it can also evaluate the probability density of a sample. Explore that connection, train a flow, then use it to propose Monte Carlo updates.</p>
+    </div>
+    <nav class="lesson-nav" aria-label="Lesson sections">
+      <a class="pill" href="#transform">Transform a Gaussian</a>
+      <a class="pill" href="#learn">Learn a density</a>
+      <a class="pill" href="#sampling" id="sampling-link">Monte Carlo connection</a>
+      <a class="pill" href="../neural-network/index.html">Neural-network introduction</a>
+    </nav>
+
+    <section id="transform" class="learning-section" aria-labelledby="transform-title">
+      <h2 id="transform-title">How a transformation changes density</h2>
+      <p class="learning-intro">Every coloured point keeps its identity as it moves. The grid shows how small areas change: probability is conserved, so compressing an area increases its density.</p>
+      <div class="experiment-buttons" aria-label="Transformation examples">
+        <button class="btn" type="button" data-map="identity">Identity</button>
+        <button class="btn" type="button" data-map="compress">Compress</button>
+        <button class="btn" type="button" data-map="shear">Shear</button>
+        <button class="btn" type="button" data-map="bend">Bend</button>
+      </div>
+      <div class="card">
+        <div class="app-controls learning-controls">
+          <div class="field"><label for="m-sx">Log stretch, first axis = <span id="m-sx-value" class="val"></span></label><input id="m-sx" type="range" min="-0.7" max="0.7" step="0.05" value="0"></div>
+          <div class="field"><label for="m-sy">Log stretch, second axis = <span id="m-sy-value" class="val"></span></label><input id="m-sy" type="range" min="-0.7" max="0.7" step="0.05" value="0"></div>
+          <div class="field"><label for="m-shear">Shear = <span id="m-shear-value" class="val"></span></label><input id="m-shear" type="range" min="-1" max="1" step="0.05" value="0"></div>
+          <div class="field"><label for="m-bend">Bend = <span id="m-bend-value" class="val"></span></label><input id="m-bend" type="range" min="-0.4" max="0.4" step="0.025" value="0"></div>
+          <div class="field"><label for="m-direction">Direction</label><select id="m-direction"><option value="forward">Forward: z to x</option><option value="inverse">Inverse: x to z</option></select></div>
+        </div>
+        <p class="learning-caption">Click either plot, or focus it and use the arrow keys, to inspect a corresponding point. The axes use a fixed view; stretching and bending can move samples outside it.</p>
+      </div>
+      <div class="learning-metrics">
+        <div class="learning-metric"><span>Area scale |det J|</span><strong id="m-area">1</strong></div>
+        <div class="learning-metric"><span>Base density at selected z</span><strong id="m-base-density">—</strong></div>
+        <div class="learning-metric"><span>Mapped density at x</span><strong id="m-density">—</strong></div>
+        <div class="learning-metric"><span>Round-trip error</span><strong id="m-error">—</strong></div>
+      </div>
+      <div class="learning-panels">
+        <div class="card"><h3 id="m-left-title">Base Gaussian</h3><canvas class="learning-canvas" id="m-base" width="600" height="600" role="img" aria-label="Gaussian samples and coordinate grid before the invertible map"></canvas></div>
+        <div class="card"><h3 id="m-right-title">Transformed distribution</h3><canvas class="learning-canvas" id="m-mapped" width="600" height="600" role="img" aria-label="Corresponding samples, transformed grid and probability density after the map"></canvas><p class="learning-caption" id="m-clipping"></p></div>
+      </div>
+      <div class="learning-equation">x = f(z), &nbsp; q(x) = p₀(z) / |det J<sub>f</sub>(z)|, &nbsp; z = f⁻¹(x)</div>
+      <p class="learning-intro">Stretching changes the area factor. Shearing and bending change the shape while preserving area in this particular map. Running the map backwards reconstructs each original point; it does not require a second trained model.</p>
+    </section>
+
+    <section id="learn" class="learning-section" aria-labelledby="learn-title">
+      <h2 id="learn-title">Train the transformation</h2>
+      <p class="learning-intro">Now let a small network choose a sequence of invertible transformations. Training maximizes the likelihood of examples from a target distribution. Watch the generated samples and their density as the fit improves.</p>
+      <div class="experiment-buttons" aria-label="Density-learning experiments">
+        <button class="btn" type="button" data-flow-lesson="banana">Learn a curved density</button>
+        <button class="btn" type="button" data-flow-lesson="mixture">Cover two modes</button>
+        <button class="btn" type="button" data-flow-lesson="doublewell">Prepare the physics lesson</button>
+      </div>
+      <div class="lesson-prompt"><p id="f-prompt">Train the flow, then inspect how its individual layers deform the base distribution. Does a low loss correspond to a visually convincing fit?</p></div>
+      <div class="card">
+        <div class="app-controls learning-controls">
+          <div class="field"><label for="f-target">Target distribution</label><select id="f-target"><option value="banana">Banana</option><option value="mixture">Two Gaussian modes</option><option value="doublewell">Double-well Boltzmann density</option></select></div>
+          <div class="field"><label for="f-layers">Coupling layers</label><select id="f-layers"><option>2</option><option>4</option><option selected>6</option><option>8</option></select></div>
+          <div class="field"><label for="f-rate">Learning rate</label><select id="f-rate"><option value="0.001">0.001</option><option value="0.003" selected>0.003</option><option value="0.01">0.01</option></select></div>
+          <div class="field"><label for="f-prefix">Layers displayed = <span id="f-prefix-value" class="val">6 / 6</span></label><input id="f-prefix" type="range" min="0" max="6" step="1" value="6"></div>
+          <div class="field"><label for="f-view">Model display</label><select id="f-view"><option value="density">Density and samples</option><option value="grid">Transformation grid</option><option value="inverse">Inverse reconstruction</option></select></div>
+        </div>
+        <div class="btn-row learning-actions">
+          <button class="btn primary" id="f-train" type="button" aria-pressed="false">Train</button>
+          <button class="btn" id="f-step" type="button">One update</button>
+          <button class="btn" id="f-reset" type="button">Reset flow</button>
+          <button class="btn" id="f-data" type="button">New training examples</button>
+        </div>
+        <p class="learning-status" id="f-status" role="status">Ready. The initial flow is the identity map.</p>
+        <p class="learning-caption">Layer inspection changes the displayed intermediate distribution; training and loss always refer to the complete model. Click the model plot to select a point.</p>
+      </div>
+      <div class="learning-metrics">
+        <div class="learning-metric"><span>Training updates</span><strong id="f-updates">0</strong></div>
+        <div class="learning-metric"><span>Validation NLL</span><strong id="f-nll">—</strong></div>
+        <div class="learning-metric"><span>Target reference NLL</span><strong id="f-reference">—</strong></div>
+        <div class="learning-metric"><span>Inverse error</span><strong id="f-error">—</strong></div>
+        <div class="learning-metric"><span>Selected log |det J|</span><strong id="f-logdet">—</strong></div>
+      </div>
+      <div class="learning-panels">
+        <div class="card"><h3>Target distribution</h3><p class="panel-sub" id="f-target-caption">Exact target density and example samples.</p><canvas class="learning-canvas" id="f-target-canvas" width="600" height="600" role="img" aria-label="Exact target probability density with sample points"></canvas></div>
+        <div class="card"><h3 id="f-model-title">Learned distribution</h3><p class="panel-sub" id="f-model-caption">Generated samples and their evaluated density. Both density panels use the same colour scale.</p><canvas class="learning-canvas" id="f-model-canvas" width="600" height="600" role="img" aria-label="Flow-generated samples, density and selectable transformed grid"></canvas></div>
+        <div class="card"><h3>Likelihood during training</h3><p class="panel-sub">Negative log-likelihood (NLL), in natural-log units per example. Lower is better.</p><div class="plot short" id="f-loss-plot" role="img" aria-label="Mini-batch and validation negative log-likelihood versus training update"></div><p class="learning-caption">The dotted line evaluates the known target density on the validation set. NLL need not approach zero. The training curve uses the latest mini-batch.</p></div>
+        <div class="card explain"><h3>Why the density remains tractable</h3><p>A coupling layer leaves one coordinate unchanged and uses it to predict a scale and a shift for the other:</p><div class="learning-equation">y₁ = x₁<br>y₂ = x₂ exp[s(x₁)] + t(x₁)</div><p>Its Jacobian is triangular, so the log determinant is simply <span class="mono">s(x₁)</span>. Alternating the coordinates lets successive layers act on both directions. The inverse subtracts the shift and divides by the scale.</p><p>Each conditional network here has eight tanh units. Adam updates its parameters using mini-batches of 64 drawn from 2,048 training examples; 512 independent validation examples are never used for training.</p><p class="learning-caption">An inverse reconstruction should look Gaussian even for an untrained flow. That checks the inverse, not whether the generated distribution matches the target.</p></div>
+      </div>
+    </section>
+
+    <details class="learning-details" id="sampling">
+      <summary>From a learned density to Monte Carlo sampling</summary>
+      <p>Consider a particle in a two-dimensional double-well potential, with target density proportional to <span class="mono">exp[−S(x,y)]</span>. The two wells have equal probability, but local random-walk proposals can take a long time to move between them.</p>
+      <div class="learning-equation">S(x,y) = 6(x² − 1)² + ½(y / 0.55)²</div>
+      <p>Choose the double-well target above and train the flow. Compare raw flow samples with a chain that uses them as independent proposals and applies a Metropolis–Hastings correction. The proposal is frozen for each sampling run.</p>
+      <div class="app-controls learning-controls">
+        <div class="field"><label for="mc-proposal">Independent proposal</label><select id="mc-proposal"><option value="flow">Current flow, frozen at start</option><option value="missed">Poor proposal: misses the left well</option></select></div>
+        <div class="field"><label for="mc-width">Local step width = <span class="val" id="mc-width-value">0.25</span></label><input id="mc-width" type="range" min="0.1" max="1" step="0.05" value="0.25"></div>
+      </div>
+      <div class="btn-row">
+        <button class="btn" id="mc-prepare" type="button">Use the double-well target</button>
+        <button class="btn primary" id="mc-run" type="button" aria-pressed="false">Run sampling</button>
+        <button class="btn" id="mc-step" type="button">100 proposals</button>
+        <button class="btn" id="mc-reset" type="button">Reset chains</button>
+      </div>
+      <p class="learning-status" id="mc-status" role="status">Select the double-well target before starting this experiment.</p>
+      <div class="table-wrap">
+        <table class="sampling-table"><thead><tr><th>Sampler</th><th>Samples retained</th><th>Acceptance</th><th>Right-well fraction</th><th>Well changes</th><th>Well-indicator ESS</th></tr></thead><tbody>
+          <tr><td>Local Metropolis</td><td id="mc-local-n">0</td><td id="mc-local-accept">—</td><td id="mc-local-well">—</td><td id="mc-local-changes">0</td><td id="mc-local-ess">—</td></tr>
+          <tr><td>Independent MH</td><td id="mc-flow-n">0</td><td id="mc-flow-accept">—</td><td id="mc-flow-well">—</td><td id="mc-flow-changes">0</td><td id="mc-flow-ess">—</td></tr>
+        </tbody></table>
+      </div>
+      <div class="learning-panels">
+        <div class="card"><h3>Distribution of the first coordinate</h3><div class="plot short" id="mc-density-plot" role="img" aria-label="Target density compared with raw proposals, local Metropolis and corrected independent Metropolis samples"></div></div>
+        <div class="card"><h3>Memory of the occupied well</h3><div class="plot short" id="mc-acf-plot" role="img" aria-label="Autocorrelation of the right-well indicator for both Markov chains"></div></div>
+      </div>
+      <div class="learning-equation">α(x → x′) = min[1, exp(−S(x′) + S(x)) q(x) / q(x′)]</div>
+      <p>The correction gives the target stationary distribution under the usual ergodicity conditions. It does not guarantee rapid exploration: try the proposal that misses one well. High acceptance alone is not evidence of good mixing. A chain that never changes wells has no useful estimate of the well-indicator autocorrelation or effective sample size (ESS); those entries are left unresolved.</p>
+      <p class="learning-caption">Both chains start in the right well. The first 300 proposals are discarded, then at most 8,000 samples are retained, including repeated states after rejection. Comparisons use equal proposal counts, not equal computing time. ESS is an estimate from the initial positive sequence of autocorrelation pairs, truncated at at most 100 lags; short or poorly mixed runs can give unreliable estimates.</p>
+    </details>
+
+    <section class="learning-footnotes explain">
+      <h2>Scope and references</h2>
+      <p>These are two-dimensional densities and small affine-coupling flows. Training uses examples from known target distributions, not the field-theory action directly. The double-well normalization is evaluated by numerical quadrature; it cancels from the Metropolis ratio. Flow-based field-theory methods can also train without pre-existing target samples.</p>
+      <ul>
+        <li>L. Dinh, J. Sohl-Dickstein and S. Bengio, <a href="https://arxiv.org/abs/1605.08803" target="_blank" rel="noopener">Density estimation using Real NVP</a> (2017).</li>
+        <li>I. Kobyzev, S. J. D. Prince and M. A. Brubaker, <a href="https://arxiv.org/abs/1908.09257" target="_blank" rel="noopener">Normalizing Flows: An Introduction and Review of Current Methods</a> (2020).</li>
+        <li>M. S. Albergo, G. Kanwar and P. E. Shanahan, <a href="https://arxiv.org/abs/1904.12072" target="_blank" rel="noopener">Flow-based generative models for Markov chain Monte Carlo in lattice field theory</a>, Phys. Rev. D 100, 034515 (2019).</li>
+      </ul>
+    </section>
+  </main>
+  <footer id="site-footer"></footer>
+  <script src="../../assets/js/main.js"></script>
+  <script src="../../assets/vendor/plotly-2.35.2.min.js"></script>
+  <script src="../../assets/js/tools.js"></script>
+  <script src="../../assets/js/learning-math.js"></script>
+  <script src="../../assets/js/learning-view.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

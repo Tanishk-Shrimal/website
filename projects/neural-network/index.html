@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>How a neural network learns · Tanishk Shrimal</title>
+  <meta name="description" content="Train a neural network on two-dimensional data and explore decision boundaries, hidden features, gradient descent and generalization.">
+  <meta name="author" content="Tanishk Shrimal">
+  <meta property="og:title" content="How a neural network learns · Tanishk Shrimal">
+  <meta property="og:description" content="Interactive experiments in nonlinear classification, learning rates and overfitting.">
+  <meta property="og:type" content="website">
+  <meta name="twitter:card" content="summary">
+  <link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../../assets/css/style.css">
+  <link rel="stylesheet" href="../../assets/css/learning.css">
+  <script>try{var t=localStorage.getItem("theme");if(t)document.documentElement.dataset.theme=t;}catch(e){}</script>
+</head>
+<body data-root="../../">
+  <header id="site-header"></header>
+  <main class="container wide">
+    <div class="page-head learning-intro">
+      <p class="small"><a href="../index.html">All projects</a></p>
+      <h1>How a neural network learns</h1>
+      <p>A classifier learns a rule from labelled examples. Train a small network, inspect the features it builds, and test whether its predictions extend to data it has never seen.</p>
+    </div>
+    <nav class="lesson-nav" aria-label="Lesson sections">
+      <a class="pill" href="#experiment">Run an experiment</a>
+      <a class="pill" href="#features">Inspect the features</a>
+      <a class="pill" href="#understanding">Understand the model</a>
+      <a class="pill" href="../normalizing-flows/index.html">Next: normalizing flows</a>
+    </nav>
+
+    <section id="experiment" class="learning-section" aria-labelledby="experiment-title">
+      <h2 id="experiment-title">Learn a decision boundary</h2>
+      <div class="experiment-buttons" aria-label="Guided experiments">
+        <button class="btn" type="button" data-lesson="nonlinear" aria-pressed="false">Why nonlinearity matters</button>
+        <button class="btn" type="button" data-lesson="rate" aria-pressed="false">When the step is too large</button>
+        <button class="btn" type="button" data-lesson="generalization" aria-pressed="false">Fitting versus generalizing</button>
+        <button class="btn" type="button" data-lesson="free" aria-pressed="true">Explore freely</button>
+      </div>
+      <div class="lesson-prompt"><p id="nn-prompt">Start training and watch the boundary move. Which regions are supported by examples, and where is the network extrapolating?</p></div>
+      <div class="card">
+        <div class="app-controls learning-controls">
+          <div class="field"><label for="nn-dataset">Dataset</label><select id="nn-dataset"><option value="clouds">Two clouds</option><option value="xor">XOR</option><option value="moons" selected>Two moons</option></select></div>
+          <div class="field"><label for="nn-model">Model</label><select id="nn-model"><option value="0">Linear classifier</option><option value="2">2 hidden units</option><option value="4">4 hidden units</option><option value="8" selected>8 hidden units</option><option value="16">16 hidden units</option><option value="32">32 hidden units</option></select></div>
+          <div class="field"><label for="nn-count">Training examples</label><select id="nn-count"><option>16</option><option>32</option><option>64</option><option selected>128</option><option>256</option></select></div>
+          <div class="field"><label for="nn-rate">Learning rate η = <span id="nn-rate-value" class="val"></span></label><input id="nn-rate" type="range" min="-3" max="1" step="0.05" value="-0.5"></div>
+          <div class="field"><label for="nn-noise">Training labels flipped = <span id="nn-noise-value" class="val"></span></label><input id="nn-noise" type="range" min="0" max="0.4" step="0.05" value="0"></div>
+          <div class="field"><label for="nn-decay">L2 penalty</label><select id="nn-decay"><option value="0">None</option><option value="0.001" selected>0.001</option><option value="0.01">0.01</option><option value="0.1">0.1</option></select></div>
+          <div class="field check-field"><input id="nn-show-test" type="checkbox"><label for="nn-show-test">Show held-out examples</label></div>
+        </div>
+        <div class="btn-row learning-actions">
+          <button class="btn primary" id="nn-train" type="button" aria-pressed="false">Train</button>
+          <button class="btn" id="nn-step" type="button">One epoch</button>
+          <button class="btn" id="nn-reset" type="button">Reset weights</button>
+          <button class="btn" id="nn-data" type="button">New training data</button>
+        </div>
+        <p id="nn-status" class="learning-status" role="status">Ready. Training starts when you press Train.</p>
+        <p class="learning-caption">Changing the dataset, sample size, label noise or model starts a new fit. Learning rate and regularization can be adjusted during training.</p>
+      </div>
+      <div class="learning-metrics">
+        <div class="learning-metric"><span>Epoch</span><strong id="nn-epoch">0</strong></div>
+        <div class="learning-metric"><span>Training accuracy</span><strong id="nn-train-accuracy">—</strong></div>
+        <div class="learning-metric"><span>Test accuracy</span><strong id="nn-test-accuracy">—</strong></div>
+        <div class="learning-metric"><span>Train / test loss</span><strong id="nn-loss">—</strong></div>
+      </div>
+      <div class="learning-panels">
+        <div class="card">
+          <h3>Predictions across the plane</h3>
+          <p class="panel-sub">Colour indicates the predicted class; stronger colour means greater confidence.</p>
+          <canvas class="learning-canvas" id="nn-boundary" width="600" height="600" role="img" aria-label="Neural-network decision surface with labelled training and optional test examples"></canvas>
+          <div class="learning-legend"><span style="color:var(--series-1)"><i></i>Class 0</span><span style="color:var(--series-2)"><i></i>Class 1</span><span><i></i>Training</span><span><i class="hollow"></i>Held out</span></div>
+        </div>
+        <div class="card">
+          <h3>Learning and generalization</h3>
+          <p class="panel-sub">Cross-entropy on training labels and 512 independent, uncorrupted test examples. Lower is better.</p>
+          <div class="plot short" id="nn-loss-plot" role="img" aria-label="Training and held-out cross-entropy versus epoch"></div>
+          <p class="learning-caption">The displayed loss excludes the L2 penalty. A falling training loss with a rising test loss is evidence of overfitting. Test accuracy uses a probability threshold of 0.5.</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="features" class="learning-section card" aria-labelledby="feature-title">
+      <h2 id="feature-title">What the hidden units detect</h2>
+      <p class="panel-sub">Each square shows one hidden unit’s activation over the same input plane. Blue is negative, orange positive; these features are combined to make the final prediction.</p>
+      <div class="neuron-grid" id="nn-neurons"></div>
+      <p class="learning-caption" id="nn-feature-note"></p>
+    </section>
+    <section id="understanding" class="explain learning-footnotes">
+      <h2>From a score to a probability</h2>
+      <p>The linear model uses a score <span class="mono">a = w₁x₁ + w₂x₂ + b</span>. Applying the sigmoid gives a class probability, but its 0.5 boundary remains a straight line. A hidden layer first constructs nonlinear features <span class="mono">hⱼ = tanh(wⱼ·x + bⱼ)</span>; the output combines them before applying the sigmoid.</p>
+      <div class="learning-equation">P(class 1 | x) = σ(Σⱼ vⱼhⱼ + c)</div>
+      <p>Each epoch computes the gradient of the average binary cross-entropy on the full training set and takes one gradient-descent step. The L2 term penalizes large weights; gradients are clipped at norm 10 to bound extreme updates. A large model can fit accidental details of a small training set, including incorrect labels; good training accuracy alone therefore says little about generalization.</p>
+      <h2>Experiments to try</h2>
+      <ol>
+        <li><b>Nonlinearity:</b> train the linear model on XOR, then switch to 8 hidden units with the same examples. A straight boundary cannot separate opposite quadrants.</li>
+        <li><b>Learning rate:</b> compare η = 10 with η ≈ 0.1. Watch the loss as well as the boundary: large steps can overshoot or oscillate.</li>
+        <li><b>Generalization:</b> fit 16 examples with corrupted labels and 32 units. Compare test loss, then increase the data size or introduce regularization.</li>
+      </ol>
+      <p>These are synthetic two-dimensional datasets and a single hidden layer. The held-out set is fixed for each dataset, and is never used for gradient updates. Displaying it helps diagnose a fit; repeatedly choosing settings from it would make it a validation set rather than an independent final test.</p>
+      <p class="small">Related exploration: <a href="https://playground.tensorflow.org/" target="_blank" rel="noopener">TensorFlow Playground</a>. Continue with <a href="../normalizing-flows/index.html">normalizing flows</a> to learn a probability distribution rather than a class label.</p>
+    </section>
+  </main>
+  <footer id="site-footer"></footer>
+  <script src="../../assets/js/main.js"></script>
+  <script src="../../assets/vendor/plotly-2.35.2.min.js"></script>
+  <script src="../../assets/js/tools.js"></script>
+  <script src="../../assets/js/learning-math.js"></script>
+  <script src="../../assets/js/learning-view.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
