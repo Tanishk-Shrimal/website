@@ -10,8 +10,8 @@ Educational models and calculators accompany the research pages. Their assumptio
 
 | Project | Description |
 | --- | --- |
-| [How a neural network learns](https://tanishk-shrimal.github.io/website/projects/neural-network/) | Decision boundaries, hidden features, gradient descent and generalization. |
-| [Learning a distribution with normalizing flows](https://tanishk-shrimal.github.io/website/projects/normalizing-flows/) | Invertible maps, density estimation and Metropolis-corrected sampling. |
+| [How a neural network learns](https://tanishk-shrimal.github.io/website/projects/neural-network/) | Seven guided steps from labelled examples to hidden features, generalization and overfitting. |
+| [Normalizing flows, step by step](https://tanishk-shrimal.github.io/website/projects/normalizing-flows/) | Seven guided steps through invertible maps and density learning, plus an optional Monte Carlo walkthrough. |
 | [Lüscher’s quantization condition](https://tanishk-shrimal.github.io/website/projects/luscher-qc/) | Scattering amplitudes, finite-volume spectra and bound states. |
 | [From correlators to energy levels](https://tanishk-shrimal.github.io/website/projects/correlators-gevp/) | Effective masses, statistical noise and the generalized eigenvalue problem. |
 | [Wilson loops and confinement](https://tanishk-shrimal.github.io/website/projects/wilson-loops/) | A two-dimensional U(1) simulation illustrating gauge invariance and the area law. |
@@ -39,7 +39,7 @@ The site is published from the root of the `main` branch using GitHub Pages. Int
 
 ## Numerical checks
 
-The learning projects use small numerical models implemented in browser JavaScript. After starting the local preview, open [the numerical checks](http://localhost:8000/tests/learning-math.html) to verify gradients, inverse maps, likelihood training and sampling statistics.
+The learning projects open in guided mode, with one explained action at a time, results from the actual model, and a full playground for further exploration. All interactions and training run in the visitor’s browser using small JavaScript numerical models. After starting the local preview, open [the numerical checks](http://localhost:8000/tests/learning-math.html) to verify gradients, inverse maps, likelihood training and sampling statistics.
 
 ## Acknowledgements
 

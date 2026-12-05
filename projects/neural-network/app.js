@@ -3,7 +3,9 @@
   const M = LearningMath, V = LearningView, $ = (id) => document.getElementById(id);
   const fields = { kind: $("nn-dataset"), hidden: $("nn-model"), count: $("nn-count"), rate: $("nn-rate"), noise: $("nn-noise"), decay: $("nn-decay") };
   const plane = new V.Plane($("nn-boundary"), 2.2), MAX_EPOCH = 8000;
-  const state = { seed: 17, weightSeed: 11, epoch: 0, net: null, train: [], test: [], history: [], lastDraw: 0, metrics: null };
+  const state = { seed: 17, weightSeed: 11, epoch: 0, net: null, train: [], test: [], history: [], lastDraw: 0, metrics: null,
+    presentation: { guided: true, predictions: false, showTestLoss: false, title: null, caption: null } };
+  let guidedRun = null;
   const presets = {
     free: { kind: "moons", hidden: "8", count: "128", rate: "-0.5", noise: "0", decay: "0.001", prompt: "Start training and watch the boundary move. Which regions are supported by examples, and where is the network extrapolating?" },
     nonlinear: { kind: "xor", hidden: "0", count: "128", rate: "-0.5", noise: "0", decay: "0.001", prompt: "Can a straight boundary separate opposite quadrants? Train this linear model, then choose 8 hidden units and train on the same examples." },
@@ -15,7 +17,10 @@
     $("nn-noise-value").textContent = `${Math.round(100 * +fields.noise.value)}%`;
   }
   function setPlaying(on) {
-    if (on) animation.start(); else animation.stop();
+    if (on) animation.start(); else {
+      animation.stop();
+      if (guidedRun) { const run = guidedRun; guidedRun = null; run.resolve({ completed: state.epoch >= run.end }); }
+    }
     $("nn-train").textContent = on ? "Pause" : state.epoch >= MAX_EPOCH ? "Train again" : state.epoch ? "Resume" : "Train";
     $("nn-train").setAttribute("aria-pressed", String(on)); $("nn-step").disabled = on;
   }
@@ -28,6 +33,7 @@
     $("nn-epoch").textContent = state.epoch;
     $("nn-train-accuracy").textContent = `${(100 * train.accuracy).toFixed(1)}%`;
     $("nn-test-accuracy").textContent = `${(100 * test.accuracy).toFixed(1)}%`;
+    $("nn-train-error").textContent = train.loss.toFixed(3);
     $("nn-loss").textContent = `${train.loss.toFixed(3)} / ${test.loss.toFixed(3)}`;
   }
   function drawNeurons() {
@@ -50,17 +56,24 @@
       ctx.putImageData(image, 0, 0);
     }
     $("nn-feature-note").textContent = !count ? "The linear model has no hidden units: its score is a weighted sum of the two input coordinates."
+      : state.presentation.guided ? `The output combines these ${count} intermediate features to draw its boundary.`
       : state.net.hidden > count ? `Showing the first ${count} of ${state.net.hidden} hidden units.` : `All ${count} hidden units are shown. The network uses tanh activations.`;
   }
   function draw() {
-    record(); plane.begin(); plane.field((x) => M.sigmoid(state.net.forward(x).output[0]));
+    record(); plane.begin();
+    if (state.presentation.predictions) plane.field((x) => M.sigmoid(state.net.forward(x).output[0]));
     if ($("nn-show-test").checked) plane.points(state.test.map((d) => ({ ...d, test: true })), { classified: true, size: 2.3 });
-    plane.points(state.train, { classified: true, size: 3.5 }); plane.finish();
-    V.lossPlot("nn-loss-plot", [
-      { name: "Training", x: state.history.map((p) => p.epoch), y: state.history.map((p) => p.train) },
-      { name: "Held out", x: state.history.map((p) => p.epoch), y: state.history.map((p) => p.test) },
-    ]);
-    drawNeurons(); state.lastDraw = performance.now();
+    plane.points(state.train, { classified: true, size: 3.5 }); plane.finish("Input 1", "Input 2");
+    $("nn-heldout-key").hidden = !$("nn-show-test").checked;
+    $("nn-picture-title").textContent = state.presentation.title || "The model’s predictions";
+    $("nn-picture-caption").textContent = state.presentation.caption || "The background is the model’s prediction. Stronger colour means greater confidence; each dot carries the label it should predict.";
+    if ($("nn-loss-plot").offsetParent) {
+      const traces = [{ name: "Training examples", x: state.history.map((p) => p.epoch), y: state.history.map((p) => p.train) }];
+      if (state.presentation.showTestLoss) traces.push({ name: "New examples", x: state.history.map((p) => p.epoch), y: state.history.map((p) => p.test) });
+      V.lossPlot("nn-loss-plot", traces, { x: "Learning step", y: "Prediction error" });
+    }
+    if ($("nn-neurons").offsetParent) drawNeurons();
+    state.lastDraw = performance.now(); document.dispatchEvent(new CustomEvent("learning:nn-update"));
   }
   function reset(data = false) {
     setPlaying(false); labels();
@@ -82,12 +95,12 @@
   }
   const animation = Tools.loop(() => {
     try {
-      const start = performance.now();
-      for (let j = 0; j < 12 && state.epoch < MAX_EPOCH; j++) {
+      const start = performance.now(), limit = guidedRun?.end ?? MAX_EPOCH;
+      for (let j = 0; j < 12 && state.epoch < limit; j++) {
         trainEpochs(1); if (performance.now() - start > 7) break;
       }
-      if (performance.now() - state.lastDraw > 160 || state.epoch >= MAX_EPOCH) draw();
-      if (state.epoch >= MAX_EPOCH) { setPlaying(false); $("nn-status").textContent = "Reached 8,000 epochs. Inspect the fit or start again with new weights."; return false; }
+      if (performance.now() - state.lastDraw > 160 || state.epoch >= limit) draw();
+      if (state.epoch >= limit) { const guided = !!guidedRun; setPlaying(false); $("nn-status").textContent = guided ? "Finished the requested learning steps." : "Reached 8,000 epochs. Inspect the fit or start again with new weights."; return false; }
     } catch (error) { setPlaying(false); $("nn-status").textContent = error.message; return false; }
     return true;
   });
@@ -115,5 +128,20 @@
   let lastWidth = 0;
   new ResizeObserver(() => { const w = plane.canvas.clientWidth; if (w !== lastWidth) { lastWidth = w; if (state.net) draw(); } }).observe(plane.canvas.parentElement);
   reset(true);
-  globalThis.NeuralLab = { get state() { return state; }, trainEpochs(n) { setPlaying(false); trainEpochs(n); draw(); } };
+  globalThis.NeuralLab = {
+    get state() { return state; }, get running() { return animation.running; },
+    trainEpochs(n) { setPlaying(false); trainEpochs(n); draw(); },
+    configure(settings = {}, presentation = {}, resetModel = true) {
+      setPlaying(false); Object.assign(state.presentation, presentation);
+      for (const key of Object.keys(fields)) if (settings[key] !== undefined) fields[key].value = String(settings[key]);
+      if (settings.showTest !== undefined) $("nn-show-test").checked = settings.showTest;
+      if (resetModel) { state.seed = settings.seed ?? 17; state.weightSeed = settings.weightSeed ?? 11; reset(true); } else { labels(); draw(); }
+    },
+    present(options) { Object.assign(state.presentation, options); draw(); },
+    runFor(n) {
+      setPlaying(false);
+      return new Promise((resolve) => { guidedRun = { end: Math.min(MAX_EPOCH, state.epoch + n), resolve }; setPlaying(true); });
+    },
+    stop() { setPlaying(false); if (state.net) draw(); }, refresh: draw,
+  };
 })();
