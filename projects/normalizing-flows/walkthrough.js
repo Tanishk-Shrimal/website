@@ -147,6 +147,7 @@
     },
   ];
   const guide = new LearningGuide({ host: "flow-guide", footer: "flow-guide-footer", steps, coreCount: 7,
+    capture: () => A.snapshot(), restore: (saved) => A.restore(saved),
     stop: () => A.stop(), refresh: () => A.refresh(), event: "learning:flow-update",
     explore() { A.present({ guided: false, manualDensity: true, manualGrid: true, inspectPoints: true,
       compareBase: false, trainingCurve: true, referenceLine: true, mcSeries: ["local", "corrected", "raw"] }); },

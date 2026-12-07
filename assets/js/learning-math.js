@@ -18,6 +18,8 @@
       const s = Math.sqrt(-2 * Math.log(u));
       spare = s * Math.sin(v); return s * Math.cos(v);
     };
+    r.snapshot = () => ({ a, spare });
+    r.restore = (saved) => { a = saved.a >>> 0; spare = saved.spare; };
     return r;
   }
 

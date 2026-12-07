@@ -23,6 +23,10 @@
 .guide-instruction { padding: 14px 16px; background: var(--bg-soft); border-radius: 8px; }
 .guide-instruction h3 { margin-bottom: 6px; font-size: 1rem; }
 .guide-task { max-width: 56em; margin-bottom: 12px; }
+.guide-history { margin-top: 14px; padding-bottom: 12px; border-bottom: 1px solid var(--border); }
+.guide-history-help, .guide-history-note { font-size: 0.82rem; line-height: 1.5; margin: 8px 0 0; color: var(--text-muted); }
+.guide-history-note:empty { display: none; }
+.guide-history-note { color: var(--accent-text); }
 .guide-watch { margin: 14px 0 0; max-width: 60em; }
 .guide-word { margin: 12px 0 0; font-size: 0.9rem; color: var(--text-muted); }
 .guide-feedback { min-height: 1.5em; margin: 14px 0 0; padding-top: 12px; border-top: 1px solid var(--border); color: var(--text); }

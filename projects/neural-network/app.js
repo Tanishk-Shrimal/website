@@ -130,6 +130,19 @@
   reset(true);
   globalThis.NeuralLab = {
     get state() { return state; }, get running() { return animation.running; },
+    snapshot() {
+      const { lastDraw, ...saved } = state;
+      return structuredClone({ state: saved, fields: Object.fromEntries(Object.entries(fields).map(([key, node]) => [key, node.value])),
+        showTest: $("nn-show-test").checked, status: $("nn-status").textContent });
+    },
+    restore(checkpoint) {
+      setPlaying(false);
+      const saved = structuredClone(checkpoint);
+      Object.assign(state, saved.state); Object.setPrototypeOf(state.net, M.DenseNet.prototype);
+      for (const [key, value] of Object.entries(saved.fields)) fields[key].value = value;
+      $("nn-show-test").checked = saved.showTest; $("nn-status").textContent = saved.status;
+      labels(); setPlaying(false); draw();
+    },
     trainEpochs(n) { setPlaying(false); trainEpochs(n); draw(); },
     configure(settings = {}, presentation = {}, resetModel = true) {
       setPlaying(false); Object.assign(state.presentation, presentation);

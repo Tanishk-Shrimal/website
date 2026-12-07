@@ -3,6 +3,13 @@ globalThis.runLearningChecks = async function () {
   const M = LearningMath, results = [], r = M.rng(73);
   const check = (name, ok, detail = {}) => results.push({ name, ok: !!ok, detail });
   const yieldFrame = () => new Promise((resolve) => setTimeout(resolve, 0));
+  const repeatable = M.rng(91);
+  repeatable.gauss(); // Save with a cached Gaussian as well as the uniform-generator state.
+  const randomCheckpoint = repeatable.snapshot();
+  const sequence = () => [repeatable(), repeatable.gauss(), repeatable.gauss(), repeatable(), repeatable.gauss()];
+  const expectedSequence = sequence(); repeatable.restore(randomCheckpoint);
+  const restoredSequence = sequence();
+  check("Random checkpoint restores uniform and Gaussian draws exactly", expectedSequence.every((x, i) => x === restoredSequence[i]));
   function derivative(parameters, index, fn) {
     const saved = parameters[index], h = 1e-5;
     parameters[index] = saved + h; const a = fn();

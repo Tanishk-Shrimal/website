@@ -39,7 +39,7 @@ The site is published from the root of the `main` branch using GitHub Pages. Int
 
 ## Numerical checks
 
-The learning projects open in guided mode, with one explained action at a time, results from the actual model, and a full playground for further exploration. All interactions and training run in the visitor’s browser using small JavaScript numerical models. After starting the local preview, open [the numerical checks](http://localhost:8000/tests/learning-math.html) to verify gradients, inverse maps, likelihood training and sampling statistics.
+The learning projects open in guided mode, with one explained action at a time, results from the actual model, and a full playground for further exploration. All interactions and training run in the visitor’s browser using small JavaScript numerical models. In guided mode, Undo and Redo restore the model, data, plots and lesson position for up to 50 changes during the current visit. Pause a running action first; starting a new action after Undo replaces the redo branch. Restarting or reloading the lesson clears its history. After starting the local preview, open [the numerical checks](http://localhost:8000/tests/learning-math.html) to verify gradients, inverse maps, likelihood training and sampling statistics.
 
 ## Acknowledgements
 

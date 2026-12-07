@@ -278,8 +278,38 @@
   }).observe(modelPlane.canvas.parentElement);
   drawManual(); resetFlow(true);
   if (location.hash === "#sampling") $("sampling").open = true;
+  const historyFields = [...Object.values(fields), ...["m-sx", "m-sy", "m-shear", "m-bend", "m-direction", "mc-proposal", "mc-width"].map($)];
+  function restoreFlow(flow) {
+    Object.setPrototypeOf(flow, M.Flow.prototype);
+    flow.nets.forEach((net) => Object.setPrototypeOf(net, M.DenseNet.prototype));
+    return flow;
+  }
   globalThis.FlowLab = {
     get state() { return state; }, get running() { return training.running || sampling.running; },
+    snapshot() {
+      const { batchRng, sampler, lastDraw, lastSampleDraw, ...saved } = state;
+      let chain = null;
+      if (sampler) { const { r, ...rest } = sampler; chain = { ...rest, random: r.snapshot() }; }
+      return structuredClone({ state: saved, batchRandom: batchRng.snapshot(), sampler: chain,
+        fields: Object.fromEntries(historyFields.map((node) => [node.id, node.value])),
+        samplingOpen: $("sampling").open, status: $("f-status").textContent });
+    },
+    restore(checkpoint) {
+      setTraining(false); stopSampling();
+      const saved = structuredClone(checkpoint);
+      Object.assign(state, saved.state); restoreFlow(state.flow);
+      state.batchRng = M.rng(); state.batchRng.restore(saved.batchRandom);
+      state.sampler = saved.sampler;
+      if (state.sampler) {
+        Object.setPrototypeOf(state.sampler, M.Samplers.prototype); restoreFlow(state.sampler.flow);
+        state.sampler.r = M.rng(); state.sampler.r.restore(state.sampler.random); delete state.sampler.random;
+      }
+      fields.prefix.max = state.flow.layers;
+      for (const [id, value] of Object.entries(saved.fields)) $(id).value = value;
+      $("sampling").open = saved.samplingOpen; $("f-status").textContent = saved.status;
+      $("mc-width-value").textContent = (+$("mc-width").value).toFixed(2);
+      setTraining(false); samplerButtons(); drawManual(); drawLearning(); drawSampling();
+    },
     trainUpdates(n) { setTraining(false); clearSampler(); trainUpdates(n); drawLearning(); }, sampleSteps(n) { ensureSampler(); state.sampler.step(n); drawSampling(); },
     refresh() { drawManual(); drawLearning(); drawSampling(); },
     stop() { setTraining(false); stopSampling(); samplerButtons(); drawLearning(); drawSampling(); },

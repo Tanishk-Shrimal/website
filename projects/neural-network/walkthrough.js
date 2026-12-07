@@ -115,6 +115,7 @@
     },
   ];
   const guide = new LearningGuide({ host: "nn-guide", footer: "nn-guide-footer", steps,
+    capture: () => A.snapshot(), restore: (saved) => A.restore(saved),
     stop: () => A.stop(), refresh: () => A.refresh(), event: "learning:nn-update",
     explore() { A.present({ guided: false, predictions: true, showTestLoss: true, title: null, caption: null }); },
   });
