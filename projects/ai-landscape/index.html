@@ -1,0 +1,189 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>A visual guide to AI &amp; machine learning · Tanishk Shrimal</title>
+  <meta name="description" content="Explore AI, machine learning, neural architectures and generative models through small interactive diagrams and experiments.">
+  <meta name="author" content="Tanishk Shrimal">
+  <link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../../assets/css/style.css">
+  <link rel="stylesheet" href="guide.css">
+  <script>try{var t=localStorage.getItem("theme");if(t)document.documentElement.dataset.theme=t;}catch(e){}</script>
+</head>
+<body data-root="../../">
+<header id="site-header"></header>
+<main class="container wide ai-guide">
+  <div class="page-head">
+    <p class="small"><a href="../index.html">All projects</a></p>
+    <h1>A visual guide to AI &amp; machine learning</h1>
+    <p>Where do neural networks, diffusion and normalizing flows fit? Explore one idea at a time.</p>
+  </div>
+  <noscript><p class="card">Enable JavaScript for the interactive diagrams. Start with AI (the broad field), machine learning (learning from data or objectives), and deep learning (multilayer neural networks). These are overlapping ways to classify models, not a single strict taxonomy.</p></noscript>
+  <nav class="ai-tabs" aria-label="Learning sections">
+    <button type="button" data-step="0" aria-current="step">The big picture</button>
+    <button type="button" data-step="1">How machines learn</button>
+    <button type="button" data-step="2">Neural networks</button>
+    <button type="button" data-step="3">Generative models</button>
+    <button type="button" data-step="4">Sampling in physics</button>
+  </nav>
+  <section class="card ai-panel" data-panel="0" aria-labelledby="map-title">
+    <h2 id="map-title">AI is broader than machine learning</h2>
+    <p class="muted">Select any region to see what it means.</p>
+    <div class="ai-split">
+      <div class="ai-nesting" aria-label="Nested relationship of AI, ML and deep learning">
+        <div class="nest ai">
+          <button data-concept="ai" type="button" aria-pressed="true"><strong>Artificial intelligence</strong></button>
+          <div class="ai-node-row"><button data-concept="rules" type="button">Rules &amp; logic</button><button data-concept="search" type="button">Search &amp; planning</button></div>
+          <div class="nest ml">
+            <button data-concept="ml" type="button"><strong>Machine learning</strong></button>
+            <div class="ai-node-row"><button data-concept="classical" type="button">Classical ML</button><button data-concept="shallow" type="button">Shallow networks</button></div>
+            <div class="nest dl">
+              <button data-concept="dl" type="button"><strong>Deep learning</strong></button>
+              <div class="ai-node-row"><button data-concept="cnn" type="button">CNN</button><button data-concept="transformer" type="button">Transformer</button><button data-concept="gnn" type="button">GNN</button></div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <aside class="ai-explain">
+        <h3 id="concept-title">Artificial intelligence</h3>
+        <p id="concept-text">Systems that solve tasks involving reasoning, planning, perception or learning.</p>
+        <div class="ai-flow" id="concept-flow" aria-label="Example"></div>
+        <p id="concept-note" class="ai-note"></p>
+      </aside>
+    </div>
+    <p class="small muted ai-footnote">A simplified map. Learning methods, model architectures and applications are different axes of classification; they can overlap.</p>
+  </section>
+  <section class="card ai-panel" data-panel="1" aria-labelledby="learn-title" hidden>
+    <h2 id="learn-title">Where does the learning signal come from?</h2>
+    <div class="ai-choices" id="learning-choices" aria-label="Choose a learning approach">
+      <button type="button" data-learning="supervised" aria-pressed="true">Supervised</button>
+      <button type="button" data-learning="unsupervised">Unsupervised</button>
+      <button type="button" data-learning="self">Self-supervised</button>
+      <button type="button" data-learning="rl">Reinforcement</button>
+      <button type="button" data-learning="action">Action-based</button>
+    </div>
+    <div class="ai-split">
+      <div class="ai-demo">
+        <h3 id="learning-title">Fit a labelled relationship</h3>
+        <div id="learning-viz"></div>
+        <div id="learning-controls"></div>
+      </div>
+      <aside class="ai-explain">
+        <h3>What is learned?</h3>
+        <p id="learning-text"></p>
+        <div class="ai-flow" id="learning-flow"></div>
+        <p class="ai-note" id="learning-note"></p>
+      </aside>
+    </div>
+    <p class="small muted ai-footnote">Self-supervised learning creates targets from data itself. Action-based variational sampling uses a known physical objective rather than a labelled dataset.</p>
+  </section>
+  <section class="card ai-panel" data-panel="2" aria-labelledby="net-title" hidden>
+    <h2 id="net-title">What changes when we change the architecture?</h2>
+    <div class="ai-choices" id="arch-choices" aria-label="Choose a network architecture">
+      <button type="button" data-arch="mlp" aria-pressed="true">MLP</button>
+      <button type="button" data-arch="cnn">CNN</button>
+      <button type="button" data-arch="rnn">Recurrent</button>
+      <button type="button" data-arch="transformer">Transformer</button>
+      <button type="button" data-arch="gnn">Graph network</button>
+    </div>
+    <div class="ai-split">
+      <div class="ai-demo">
+        <h3 id="arch-title"></h3>
+        <canvas id="arch-canvas" class="ai-canvas" width="680" height="360" role="img" aria-label="Illustration of information connections in a neural network"></canvas>
+        <label for="arch-index" id="arch-label">Inspect a connection</label>
+        <input type="range" id="arch-index" min="0" max="4" step="1" value="2">
+        <p id="arch-caption" class="small muted"></p>
+      </div>
+      <aside class="ai-explain">
+        <h3>What makes it different?</h3>
+        <p id="arch-text"></p>
+        <p class="ai-note" id="arch-note"></p>
+        <a href="../neural-network/index.html">Try training a neural network →</a>
+      </aside>
+    </div>
+    <p class="small muted ai-footnote">Equivariance is an additional design property: a network can be built to respect translations, rotations or a gauge symmetry. It is not a separate learning paradigm.</p>
+  </section>
+  <section class="card ai-panel" data-panel="3" aria-labelledby="gen-title" hidden>
+    <h2 id="gen-title">Different ways to generate samples</h2>
+    <div class="purpose-flow">
+      <div><strong>Discriminative</strong><span>Predict a label or quantity from an input.</span></div>
+      <div class="purpose-active"><strong>Generative</strong><span>Learn a distribution or a way to sample it.</span></div>
+    </div>
+    <div class="ai-choices" id="gen-choices" aria-label="Choose a generative model">
+      <button type="button" data-gen="flow" aria-pressed="true">Normalizing flow</button>
+      <button type="button" data-gen="diffusion">Diffusion</button>
+      <button type="button" data-gen="matching">Flow matching</button>
+      <button type="button" data-gen="ar">Autoregressive</button>
+      <button type="button" data-gen="vae">VAE</button>
+      <button type="button" data-gen="gan">GAN</button>
+      <button type="button" data-gen="energy">Energy-based</button>
+    </div>
+    <div class="ai-split">
+      <div class="ai-demo">
+        <h3 id="gen-title-local"></h3>
+        <canvas id="gen-canvas" class="ai-canvas" width="680" height="360" role="img" aria-label="Interactive generative model illustration"></canvas>
+        <div id="gen-controls"></div>
+        <p class="small muted" id="gen-caption"></p>
+      </div>
+      <aside class="ai-explain">
+        <h3>Core idea</h3>
+        <p id="gen-text"></p>
+        <div id="gen-flow" class="ai-flow"></div>
+        <p class="ai-note" id="gen-note"></p>
+        <div id="gen-link"></div>
+      </aside>
+    </div>
+    <p class="small muted ai-footnote">These families are not mutually exclusive. Flow matching is a training method for continuous transport models; diffusion can also have an equivalent probability-flow ODE.</p>
+  </section>
+  <section class="card ai-panel" data-panel="4" aria-labelledby="physics-title" hidden>
+    <h2 id="physics-title">Why distributions matter in physics</h2>
+    <p>Individual variables can have the same distribution while their joint distribution changes.</p>
+    <div class="ai-split">
+      <div class="ai-demo">
+        <canvas id="physics-canvas" class="ai-canvas" width="680" height="360" role="img" aria-label="Scatter plot of Gaussian variables with adjustable correlation"></canvas>
+        <label for="rho">Correlation ρ = <output id="rho-value">0.00</output></label>
+        <input type="range" id="rho" min="-0.95" max="0.95" step=".05" value="0">
+      </div>
+      <aside class="ai-explain">
+        <h3>From numbers to gauge fields</h3>
+        <div class="ai-flow" id="physics-flow"></div>
+        <p>On an unfixed gauge lattice, individual links may remain Haar distributed while their joint correlations change.</p>
+        <p class="ai-note">The goal is to sample the full Boltzmann distribution, not just generate low-action fields.</p>
+        <a href="../normalizing-flows/index.html">Continue to normalizing flows →</a>
+      </aside>
+    </div>
+    <details class="ai-extra">
+      <summary>Go further: comparing sampling losses</summary>
+      <p class="small">Toy target: two equally likely sectors. Move the slider to give one sector too much probability.</p>
+      <label for="sector">Generated probability of sector A: <output id="sector-value">50%</output></label>
+      <input type="range" id="sector" min=".5" max=".999" step=".001" value=".5">
+      <div class="sector-bars" id="sector-bars"></div>
+      <div class="ai-metrics">
+        <div><span>Reverse KL</span><strong id="rev-kl">0</strong></div>
+        <div><span>Forward KL</span><strong id="fwd-kl">0</strong></div>
+        <div><span>χ² divergence</span><strong id="chi">0</strong></div>
+        <div><span>Asymptotic ESS fraction</span><strong id="ess">100%</strong></div>
+      </div>
+      <p class="small muted">Reverse KL can remain modest as a sector is missed. Forward KL and χ² penalize this more strongly; χ² directly controls the asymptotic importance-weight ESS. Estimating these losses can be difficult when overlap is poor. These are exact values for this two-sector example, not lattice benchmarks.</p>
+    </details>
+    <details class="ai-extra"><summary>Further reading</summary>
+      <ul class="small">
+        <li><a href="https://arxiv.org/abs/2101.08176">Introduction to Normalizing Flows for Lattice Field Theory</a> — Albergo et al.</li>
+        <li><a href="https://arxiv.org/abs/2008.05456">Sampling using SU(N) gauge equivariant flows</a> — Boyda et al.</li>
+        <li><a href="https://arxiv.org/abs/2210.02747">Flow Matching for Generative Modeling</a> — Lipman et al.</li>
+        <li><a href="https://arxiv.org/abs/2302.14082">Detecting and mitigating mode-collapse for flow-based sampling of lattice field theories</a>.</li>
+      </ul>
+    </details>
+  </section>
+  <div class="ai-pagination">
+    <button class="btn" id="previous" type="button" disabled>← Previous</button>
+    <span id="progress" class="small muted" role="status">1 of 5</span>
+    <button class="btn primary" id="next" type="button">Next →</button>
+  </div>
+</main>
+<footer id="site-footer"></footer>
+<script src="../../assets/js/main.js"></script>
+<script src="guide.js"></script>
+</body>
+</html>

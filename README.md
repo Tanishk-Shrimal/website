@@ -10,6 +10,7 @@ Educational models and calculators accompany the research pages. Their assumptio
 
 | Project | Description |
 | --- | --- |
+| [A visual guide to AI & machine learning](https://tanishk-shrimal.github.io/website/projects/ai-landscape/) | An interactive map of learning paradigms, network architectures and generative sampling, with a physics example. |
 | [How a neural network learns](https://tanishk-shrimal.github.io/website/projects/neural-network/) | Seven guided steps from labelled examples to hidden features, generalization and overfitting. |
 | [Normalizing flows, step by step](https://tanishk-shrimal.github.io/website/projects/normalizing-flows/) | Seven guided steps through invertible maps and density learning, plus an optional Monte Carlo walkthrough. |
 | [Lüscher’s quantization condition](https://tanishk-shrimal.github.io/website/projects/luscher-qc/) | Scattering amplitudes, finite-volume spectra and bound states. |
